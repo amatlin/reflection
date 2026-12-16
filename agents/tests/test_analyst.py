@@ -78,7 +78,7 @@ def test_a_scripted_analysis_writes_findings_and_a_report(db, tmp_path, monkeypa
     sql = "select count(*) as visits from visits"
     fake = FakeModel([
         [tool("run_sql", question="How many visits?", sql=sql)],
-        [tool("write_finding", title="Only one visit", claim="There is one visit so far.",
+        [tool("write_finding", title="Only one visit", claim="There is one visit so far.", opportunity="Run more visits.",
               evidence_sql=sql, evidence_result="1", run_ids=[RUN_ID], ladder_rung="none",
               evals=["educational_success"], confidence="low")],
         [tool("finish", summary="Too little data yet.")],

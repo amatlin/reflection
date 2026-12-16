@@ -85,11 +85,14 @@ TOOLS = [
     ),
     _tool(
         "write_finding",
-        "Record one finding. Write it only once a query result supports it. Describe what "
-        "happened and why it matters; do not prescribe a fix.",
+        "Record one finding: what you now understand about the product and its visitors, the "
+        "evidence for it, and the opportunity it opens. Write it only once a query result supports it.",
         {
             "title": {"type": "string", "description": "A short headline."},
-            "claim": {"type": "string", "description": "What is true, in two or three plain sentences."},
+            "claim": {"type": "string", "description": "What you now understand, in two or three plain sentences."},
+            "opportunity": {"type": "string",
+                            "description": "What could be better for visitors, roughly how much it would matter, "
+                                           "and what to test or measure next. 'None' if none."},
             "evidence_sql": {"type": "string", "description": "The query whose result supports the claim."},
             "evidence_result": {"type": "string", "description": "What that query returned, briefly."},
             "run_ids": {"type": "array", "items": {"type": "string"},
@@ -100,7 +103,7 @@ TOOLS = [
                       "description": "Which of the project's evals this bears on."},
             "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
         },
-        ["title", "claim", "evidence_sql", "evidence_result", "run_ids", "ladder_rung", "evals", "confidence"],
+        ["title", "claim", "opportunity", "evidence_sql", "evidence_result", "run_ids", "ladder_rung", "evals", "confidence"],
     ),
     _tool(
         "finish",
@@ -282,6 +285,8 @@ def render_report(analysis_id: str, summary: str | None, findings: list[dict]) -
             f"## {f['n']}. {f['title']}",
             "",
             f["claim"],
+            "",
+            f"**Opportunity:** {f['opportunity']}",
             "",
             f"- Rung: {f['ladder_rung']} · Evals: {', '.join(f['evals']) or 'none'} · Confidence: {f['confidence']}",
             f"- Visits: {', '.join(f['run_ids']) or 'none'}",
