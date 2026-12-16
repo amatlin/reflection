@@ -44,14 +44,13 @@ Real, live behavioral data is hard to find outside of a job. Public datasets are
 - Gift shop with Stripe Checkout (pay-what-you-wish donation) — homepage strip only
 - Deployed to Cloud Run
 
-6. Simulated traffic — AI agents (phase 1 specified in [specs/agents-phase-1-curious-student.md](specs/agents-phase-1-curious-student.md))
-- Phase 1: one "curious student" agent (Claude decides, Playwright clicks), run locally and then in a hardened Docker container, with agent traffic labelled in the event schema (open decision)
-- Phase 2: a data analyst agent that studies how the student behaved, from the warehouse
-- Phase 3: a shopper persona, after a simulated checkout exists (start of the fake business)
-- Longer term: 10-20 agents with distinct personas that browse the site via headless browsers
-- Agents navigate the walkthrough at different speeds, click different chips, leave questionnaire responses
-- Hybrid approach: Playwright handles browser mechanics, Claude decides what to do at each step
-- Generates realistic traffic patterns and meaningful text data for the UMAP visualization
+6. Agents on both sides of the site (charter: [specs/reflection-agents.md](specs/reflection-agents.md))
+- Goal the site improves toward: education (capture, store, transform, analyse), measured by walkthrough reach, engagement per step, an understanding check, and friction found by agents
+- User agents: personas that visit in a real browser (Claude decides, Playwright clicks), labelled in the event schema with is_agent, agent_persona and agent_run_id
+- Researcher agents: study transcripts and the warehouse, rank findings, propose evidenced site changes
+- The loop: users visit, researchers learn, the site changes, users visit again
+- Runs locally and in a hardened Docker container, with a walkthrough doc
+- Later: a shopper persona once a simulated checkout exists; scheduled runs
 
 7. Sandbox
 - Gallery page at `/sandbox` featuring analyses of Reflection's public BigQuery data

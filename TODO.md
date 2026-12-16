@@ -24,10 +24,11 @@ Open work items for Reflection. The [lab notebook](LAB_NOTEBOOK.md) tracks what'
 
 ## Simulated traffic — AI agents
 
-- Implement phase 1 per specs/agents-phase-1-curious-student.md (curious student agent, Docker run, agent labelling)
-- Decide whether agent labelling (spec Part C) ships in phase 1 (recommended)
-- Specify phase 2 (data analyst agent) and phase 3 (shopper + simulated checkout)
+- Overnight build per specs/reflection-agents.md (milestones M0 to M4, then the loop)
+- Fix exhibit_funnel step mapping: exhibit.js sends "hello" and "event-stream", which the mart does not map
+- Decide whether headline marts should exclude agent traffic
 - Real egress control for the agent container (proxy on an internal Docker network)
+- Shopper persona after a simulated checkout exists
 - Schedule agents to run daily with staggered timing
 
 ## Mobile
