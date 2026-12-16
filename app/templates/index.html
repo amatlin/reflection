@@ -123,11 +123,11 @@
               <div class="metric-group-label">ratios</div>
               <div class="metric-row">
                 <span class="metric-label">events/visitor</span>
-                <span class="metric-value">{{ "%.1f"|format(metrics.get('events_per_visitor', 0)) }}</span>
+                <span class="metric-value">{{ "%.1f"|format(metrics.get('events_per_visitor') or 0) }}</span>
               </div>
               <div class="metric-row">
                 <span class="metric-label">pages/session</span>
-                <span class="metric-value">{{ "%.1f"|format(metrics.get('pages_per_session', 0)) }}</span>
+                <span class="metric-value">{{ "%.1f"|format(metrics.get('pages_per_session') or 0) }}</span>
               </div>
             </div>
           </div>
@@ -304,8 +304,8 @@
             </div>
             <div class="metric-group">
               <div class="metric-group-label">ratios</div>
-              <div class="metric-row"><span class="metric-label">events/visitor</span><span class="metric-value">{{ "%.1f"|format(metrics.get('events_per_visitor', 0)) }}</span></div>
-              <div class="metric-row"><span class="metric-label">pages/session</span><span class="metric-value">{{ "%.1f"|format(metrics.get('pages_per_session', 0)) }}</span></div>
+              <div class="metric-row"><span class="metric-label">events/visitor</span><span class="metric-value">{{ "%.1f"|format(metrics.get('events_per_visitor') or 0) }}</span></div>
+              <div class="metric-row"><span class="metric-label">pages/session</span><span class="metric-value">{{ "%.1f"|format(metrics.get('pages_per_session') or 0) }}</span></div>
             </div>
           </div>
           {% if metrics.metric_date is defined %}
