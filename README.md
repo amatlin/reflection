@@ -56,7 +56,8 @@ The pipeline runs automatically via a daily GitHub Actions cron (6am UTC). To ru
 
 ```bash
 cd pipeline/dbt
-dbt build  # runs all models + tests
+dbt build                 # dev: builds into the reflection_dev dataset, safe to experiment
+dbt build --target prod   # production marts in `reflection`; normally only the daily cron does this
 ```
 
 ## Deployment
@@ -67,7 +68,7 @@ Redeploy: `gcloud run deploy reflection --source . --region us-central1`
 
 ## Project docs
 
-- [`plan.md`](plan.md) — milestones and roadmap
+- [`archive/`](archive/) — past plans and drafts (`plan.md`, `funhouse.md`, early mockups and copy); not current
 - [`spirit.md`](spirit.md) — project identity and tone
 - [`architecture.md`](architecture.md) — system design and event schema
 - [`LAB_NOTEBOOK.md`](LAB_NOTEBOOK.md) — chronological decision history

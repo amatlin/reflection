@@ -1,11 +1,15 @@
 reflection:
   target: dev
   outputs:
+    # dev builds models into reflection_dev, so trying a change never touches the
+    # live marts. Sources still read the raw PostHog table in `reflection`
+    # (see models/staging/schema.yml), read-only. Only the GitHub Actions cron
+    # uses prod.
     dev:
       type: bigquery
       method: service-account
       project: reflection-data
-      dataset: reflection
+      dataset: reflection_dev
       keyfile: /Users/annamatlin/reflection-bq-key.json
       threads: 4
       timeout_seconds: 300

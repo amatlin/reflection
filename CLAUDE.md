@@ -2,9 +2,29 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## If you are an autonomous agent
+
+"Session Start", "Session Handoff" and "Ideas before code" below are for sessions
+with Anna at the keyboard. If you are one of Reflection's agents working on your own (an analyst, researcher,
+engineer, or any role in `agents/roles/`), follow these instead:
+
+- **Your rules are the charter, `specs/reflection-agents.md`, and your role file.**
+  Where this file and the charter differ, the charter wins. The site's purpose and
+  tone are in `spirit.md`; changes to `spirit.md` go to Anna, never directly.
+- **Don't stop to ask what to work on** and don't wait for permission to write code
+  inside your role. Do record what you did, as an artifact, per the charter.
+- **Read little.** From `LAB_NOTEBOOK.md`, read only the last entry.
+  Never read `archive/`.
+- **Never touch production data.** Run dbt only with the default `dev` target
+  (dataset `reflection_dev`); never `--target prod`, never write to the
+  `reflection` dataset, Supabase production or PostHog. Use the agent sandbox
+  (`REFLECTION_ENV_FILE=.env.agents`, see `agents/README.md`).
+- **Never merge, force-push, or delete branches, tags, history or Cloud Run
+  revisions.** Work on a branch and open a pull request.
+
 ## Project Overview
 
-Reflection is a website that tracks and analyzes its own usage, then shows you how it did it. See `plan.md` for milestones, `spirit.md` for project identity and tone, `architecture.md` for system design, and `LAB_NOTEBOOK.md` for decision history.
+Reflection is a website that tracks and analyzes its own usage, then shows you how it did it. See `spirit.md` for project identity, purpose and tone, `architecture.md` for system design, `specs/reflection-agents.md` for the agents' charter, `TODO.md` for open work, and `LAB_NOTEBOOK.md` for decision history. `archive/` holds past plans and drafts: not current, don't follow it.
 
 ## Key Principles
 
@@ -32,9 +52,9 @@ If you notice a tool permission being repeatedly approved for a safe, read-only,
 
 The project is built incrementally through milestones — each one should be demo-able. Speed over polish. Commit and push frequently — don't let work pile up locally.
 
-**Ideas before code.** New features start as working documents and milestone entries in `plan.md`. Don't write code until the design is documented and the user asks for implementation.
+**Ideas before code.** New features start as a working document (under `specs/`) and a line in `TODO.md`. Don't write code until the design is documented and the user asks for implementation.
 
-On every commit and push, check whether `README.md` or `plan.md` need to be updated to reflect the changes.
+On every commit and push, check whether `README.md` needs to be updated to reflect the changes.
 
 **Track open work in `TODO.md`.** When new work surfaces during a session — bugs found, features deferred, ideas discussed but not implemented — propose adding them to `TODO.md`. When items are completed, remove them from `TODO.md` entirely — don't use checkboxes. Completed work goes in `LAB_NOTEBOOK.md`, not TODO. The lab notebook records history; `TODO.md` is the living checklist of what's left.
 
@@ -45,9 +65,9 @@ On every commit and push, check whether `README.md` or `plan.md` need to be upda
 At the beginning of every conversation, read these files in order before doing anything else:
 
 1. `README.md` — what the project is and current state
-2. `plan.md` — milestones and status
-3. `LAB_NOTEBOOK.md` — what happened in recent sessions
-4. `spirit.md` — creative identity and tone
+2. `TODO.md` — open work
+3. `LAB_NOTEBOOK.md` — what happened recently: read the last few entries (oldest first)
+4. `spirit.md` — creative identity, purpose and tone
 5. `architecture.md` — system design
 
 Summarize what you learn and what seems like the natural next step, then ask the user what they'd like to work on.
