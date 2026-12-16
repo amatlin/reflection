@@ -1,4 +1,11 @@
+import os
+
 from pydantic_settings import BaseSettings
+
+# Which settings file to load. Production and normal local work use .env.
+# The agent sandbox uses .env.agents: start the app with
+#   REFLECTION_ENV_FILE=.env.agents uvicorn app.main:app --port 8001
+ENV_FILE = os.environ.get("REFLECTION_ENV_FILE", ".env")
 
 
 class Settings(BaseSettings):
@@ -17,8 +24,10 @@ class Settings(BaseSettings):
     stripe_webhook_secret: str = ""
     openai_api_key: str = ""
     dbt_cron_hour_utc: int = 6
+    # True only in the agent sandbox. See app/sandbox.py.
+    sandbox: bool = False
 
-    model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
+    model_config = {"env_file": ENV_FILE, "env_file_encoding": "utf-8", "extra": "ignore"}
 
 
 settings = Settings()

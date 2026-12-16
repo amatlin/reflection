@@ -17,5 +17,8 @@ select
     country,
     city,
     element_text,
+    is_agent,
+    agent_persona,
+    agent_run_id,
     ip
 from {{ ref('stg_events') }}

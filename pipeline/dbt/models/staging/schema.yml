@@ -19,6 +19,14 @@ models:
         description: When the event occurred
         tests:
           - not_null
+      - name: is_agent
+        description: True when an AI agent caused the event (set by the agent's browser, see agents/). False for people.
+        tests:
+          - not_null
+      - name: agent_persona
+        description: Which agent persona caused the event, e.g. curious_student. Null for people.
+      - name: agent_run_id
+        description: The agent run the event belongs to. Null for people.
 
 sources:
   - name: posthog

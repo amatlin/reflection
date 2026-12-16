@@ -45,6 +45,11 @@ select
     -- Element info (for autocapture clicks)
     json_value(properties, '$."$el_text"') as element_text,
 
+    -- Agent tagging: set when an AI agent caused the event (agents/).
+    coalesce(safe_cast(json_value(properties, '$.is_agent') as bool), false) as is_agent,
+    json_value(properties, '$.agent_persona') as agent_persona,
+    json_value(properties, '$.agent_run_id') as agent_run_id,
+
     -- Full properties for anything not extracted above
     properties as raw_properties,
 

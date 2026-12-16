@@ -147,7 +147,7 @@ These bound every run. If something you want to do needs crossing one, don't: wr
 - Pace live visits: the site runs on a single instance, so visit the live site one or two agents at a time, never in a burst. Experiment against the local app.
 
 **Data**
-- Agents run against the agent sandbox (its own PostHog project, Supabase project and BigQuery dataset `reflection_agents`; see `specs/first-test.md`), never against production data. dbt runs only against the sandbox target.
+- Agents run against the agent sandbox (`SANDBOX=true`: no PostHog, a separate Supabase project, BigQuery read-only; see `specs/first-test.md`), never writing to production data. Don't run dbt against production during agent work.
 - Never delete or modify data in production Supabase or BigQuery. Read-only queries, with BigQuery's `maximum_bytes_billed` at 1 GB or less.
 - Don't change the event schema beyond the three agent labels without a written proposal: schema changes are one-way doors (`CLAUDE.md`). Don't remove or rename existing events or dbt models, since they are the data contract. Pages and routes may change in a redesign, as long as old URLs redirect to their new home.
 - No SQL sandbox: visitors never type their own SQL.

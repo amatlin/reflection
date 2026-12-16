@@ -1,54 +1,47 @@
-# First test: one agent on each side, in a sandbox
+# First test: building the simulator, one agent at a time
 
 Status: agreed with Anna, 2026-12-16. Read this together with `specs/reflection-agents.md`. Where the two differ, this file wins for this test.
 
-## Why a test first
+## What we are building
 
-Before any big experiment, we want two agents working end to end and real numbers on what they cost. Anna's longer-term question is: *what does the website look like depending on the evals we set and the creative freedom we give to an orchestrator agent with N rollbacks and M resources?* This test doesn't answer that. It measures what we need in order to size that experiment.
+A **simulator** for Reflection: AI visitors use the site, AI analysts study what they did, and the site changes in response. Anna's longer-term question is *what does the website look like depending on the evals we set and the creative freedom we give to an orchestrator agent with N rollbacks and M resources?* Before any experiment like that, we get the pieces working and learn what they cost.
 
-## Scope
+## This test
 
-- **One user agent** that visits the site in a real browser.
-- **One analyst agent** that studies what the user agent did, from the pipeline's data, and writes findings.
-- **Agent tagging** on every event the user agent causes (`is_agent`, `agent_persona`, `agent_run_id`).
-- **Cost measured** per visit, per analysis, and per model call, from token usage.
+1. **One user agent** that visits the site in a real browser (`agents/`, built). Watch it, then run a few visits.
+2. **One analyst agent** that reads those visits' transcripts and writes findings (next).
+3. **Agent tagging** on every event a user agent causes (`is_agent`, `agent_persona`, `agent_run_id`).
+4. **Cost measured** per visit, per analysis and per model call, from token usage.
 
-Out of scope for this test: an orchestrator, site changes, deploys, evaluator panels, more personas. Default model: Haiku (`claude-haiku-5-5`), unless a measured result says it isn't good enough.
+Out of scope for now: an orchestrator, site changes, deploys, evaluator panels, more personas, a container. Default model: Haiku (`claude-haiku-5-5`), unless a measured result says it isn't good enough.
 
-## Containment: one agent sandbox, apart from production
+## Containment: a lean sandbox
 
-Anna's choice. All agent runs use their own data stack, never production's. Runs are kept apart within it by `agent_run_id`.
+Because everything in the simulator is ours, the analyst reads the visits' own records (transcripts and summaries) rather than the warehouse. That keeps the sandbox small:
 
-| Piece | Production (untouched) | Agent sandbox |
-| --- | --- | --- |
-| Site | reflection.sh on Cloud Run | The local app on Anna's laptop, started with the sandbox settings |
-| Event capture | PostHog project for reflection.sh | A second PostHog project |
-| Live stream store | Supabase project, `events` table | A second Supabase project with the same `events` table (`scripts/create_events_table.sql`) |
-| Warehouse | BigQuery dataset `reflection` | BigQuery dataset `reflection_agents`, fed by the sandbox PostHog project's batch export |
-| dbt | `prod` target, dataset `reflection` | A `sandbox` target writing to `reflection_agents` |
+| Piece | In the sandbox |
+| --- | --- |
+| Site | The local app on Anna's laptop, started with `.env.agents` (`SANDBOX=true`) |
+| PostHog | Not reached. The page gets a placeholder key and the agent's browser blocks PostHog's servers. |
+| Supabase (live stream) | A second Supabase project, so the stream works for agents without touching production |
+| BigQuery | Read-only, production as is: the site only reads it |
+| Shop | Not mounted |
 
-Things the implementation needs to handle, found while reading the code:
+The app refuses to start in sandbox mode if the Supabase project is production's or a Stripe key is set (`app/sandbox.py`).
 
-- The local app reads `.env`, which points at production. The sandbox settings must come from a separate file (for example `.env.agents`) or environment variables, which override `.env` in `app/config.py`. The app must refuse to start in agent mode if any setting still points at production.
-- Several queries hard-code the production dataset (`reflection-data.reflection…` in `app/routes/query.py` and the dbt source in `pipeline/dbt/models/staging/schema.yml`). Make the dataset a setting so the sandbox app and dbt read `reflection_agents`.
-- In `pipeline/dbt/profiles.yml`, today the `dev` and `prod` targets both write to the production dataset `reflection`. Add a `sandbox` target for `reflection_agents`, and don't run dbt against `dev` or `prod` during agent work.
-- PostHog's batch export runs hourly, so the warehouse lags. The analyst can read the sandbox Supabase table straight away and the warehouse later. It should say which source each finding came from.
+Trade-off to keep in mind: the analyst sees each visitor's reasoning (their `thought` on every action), which a real analyst never gets. If the experiment later needs the analyst to work only from behavioural data, the warehouse route (a second PostHog project exporting to its own BigQuery dataset) can be added then.
 
-What happens to a run's data afterwards:
-- **Kept and archived.** Sandbox data is kept, labelled by run. Each run's outputs (transcripts, summaries, the analyst's findings, the cost ledger) are committed under `agents/runs/<run_id>/` or a digest of them, so every run can be compared with the next. Nothing in the sandbox is deleted during the test.
-- Production data is never written to by an agent.
+What happens to a run's data: kept. Each visit's outputs stay in `agents/runs/<run_id>/`, and `agents/runs/ledger.csv` keeps the spend, so runs can be compared. Nothing is deleted.
 
-## What Anna sets up (about 15 minutes, once)
+## Anna's setup
 
-1. A second PostHog project (for example "reflection-agents"). Note its project API key.
-2. In that project, a batch export to BigQuery, project `reflection-data`, dataset `reflection_agents`, hourly, the same way as the production export.
-3. A second Supabase project (the free plan allows two). Run `scripts/create_events_table.sql` in its SQL editor. Note its URL and keys.
-4. Put those values in `.env.agents` on your laptop (gitignored, never committed or pasted into chat).
+1. A second Supabase project (the free plan allows two). Run `scripts/create_events_table.sql` in its SQL editor.
+2. `cp .env.agents.example .env.agents` and fill in the sandbox Supabase URL and keys, and the BigQuery settings from `.env`. Never commit it or paste it into chat.
+3. `export REFLECTION_AGENT_API_KEY=...` in the terminal that runs the agent.
 
 ## Done when
 
-- A user agent visit against the sandbox app reaches step 5 and ends cleanly, with every event tagged.
-- The tagged events show up in the sandbox Supabase table, and after the export runs, in `reflection_agents`. None appear in production.
-- The analyst agent reads that run and writes findings with evidence, each one saying whether it came from Supabase, the warehouse or the transcript.
-- A cost report for the run: per visit, per analysis, per model call, tokens and dollars, and a projection of what N visits and M analyses would cost.
-- A short note in `LAB_NOTEBOOK.md` with the numbers, what surprised us, and what that means for sizing the bigger experiment.
+- A watched user-agent visit against the sandbox app reaches step 5 and ends cleanly, with every event tagged and visible in the sandbox Supabase table, and nothing in production.
+- The analyst agent reads a set of visits and writes findings with evidence.
+- A cost report: per visit, per analysis, per model call, and a projection of what N visits and M analyses would cost.
+- A short note in `LAB_NOTEBOOK.md` with the numbers and what they mean for sizing the experiment.
