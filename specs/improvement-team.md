@@ -48,6 +48,25 @@ to an agent too.
 The constraints are the experiment's knobs: the evals, the number of visitors, the number and kind
 of team agents, the creative freedom, N chances and M dollars.
 
+## 1b. The stance: see what is possible
+
+*From the call, 2026-12-16, for Anna to confirm on reading.* Anna: "my goal is to see what is
+possible, with a team of agents that's given a set of principles, guidelines, evaluations, and what
+they can do within those constraints ... I think you're being way too careful." On wide latitude:
+"Yeah, absolutely. That's the whole point."
+
+So the default is **wide creative freedom**. The team may write new educational content, add new
+sections and interactive pieces, rewrite the walkthrough, or restructure the whole site, as long as
+it fits `spirit.md` and is scored on the evals. The site's goal is education, so making new
+educational material is the main event, not an edge case.
+
+Only a few hard lines remain. They are the ones that keep results trustworthy and production safe:
+- **The scorer stays out of the team's reach.** The team can't see, prompt or edit the judges, their visitors or their rubrics.
+- **The engineer works in the sandbox,** in a container, never on the live site or production data.
+- The charter's hard limits on money, secrets and restorability.
+
+Everything else is a principle or a guideline the team weighs, not a rule it must ask about.
+
 ## 2. The setup, as a loop
 
 If you know reinforcement learning, this is close to an episode. If you know A/B testing, it is
@@ -59,7 +78,7 @@ close to a sequence of experiments with a holdout.
 | **Simulated users** | Visitor agents with personas (Maya, the curious student, and more). They use the site through a real browser and never see its purpose. |
 | **Goal** | The site's purpose ladder (`spirit.md`, charter section 2): floor first, then the climb. |
 | **Score** | The evals and metrics (section 3). Scored by judges *outside* the team. |
-| **A chance** | One iteration: observe, decide, change, verify, score (section 5). A run gets **N** of them. |
+| **A chance (a round)** | One full round: a batch of visitors, the analyst and researcher read the results, one change is chosen, the engineer makes it, the next batch tests it (section 5). A run gets **N** of them, for example 10. |
 | **Budget** | **M** dollars of model spend for the whole run, all roles included, within the charter's $10 cap. |
 | **Outcome** | The site at the end, its score after each chance, and the ledger of what changed and why. |
 
@@ -144,7 +163,8 @@ half of the research question.
 ## 8. What we will vary across runs
 
 - which evals the scorer uses, and their weights;
-- creative freedom: copy only, then layout, then anything;
+- the orchestrator's (PM's) freedom over the team itself: fixed roles, or free to rewrite role instructions, add or drop roles, and reallocate budget mid-run (a dial, turned between runs);
+- how many visitors per round, and how many rounds per run;
 - N (chances) and M (budget);
 - the model and effort per role (Haiku by default; does a stronger PM or engineer change the outcome?);
 - which roles exist (with or without the researcher, for example).
@@ -153,6 +173,8 @@ half of the research question.
 
 1. Is section 1 your question, in your words? Anything missing?
 2. How much of the scorer's output does the team see (section 3)?
+2b. **How much free rein does the orchestrator get over the agents' definitions during a run?** Your question from the call: it depends on the goal of the exercise. Suggestion: start with fixed roles, then turn the dial up across runs and compare.
+2c. **What is a step?** Proposed above: one round (visitors, analysis, one change, re-test), with about 10 rounds per run. Or several changes per round, or more visits (10–50) before any change?
 3. Release manager: in the first runs, or previews only?
 4. Starting values for N and M? Suggestion: N = 3 chances, M = $2.
 5. Should the PM be allowed to stop a run early?
