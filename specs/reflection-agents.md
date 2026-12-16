@@ -369,6 +369,8 @@ From here, use your judgement. Some directions, roughly in order of value:
 - **A dbt mart for agent visits** that the researcher and later dashboards can use.
 - **Make the researcher smarter:** compare personas, track metrics across runs, keep a findings log that persists between nights.
 
+**Big changes are in scope, not only tuning.** If the evals show that a rung is poorly served or missing altogether, the agents may propose and build new content: a new explanation, a new walkthrough step, a reworked step, a new interactive moment. Small pull requests (principle 8) limits the size of each diff, not the ambition of the change: split a big change into a sequence of reviewable pull requests, and record it as one ledger entry. A change that adds or restructures walkthrough steps still goes through review, evals before and after, and the release manager like any other. Finding these gaps is the agents' job; this charter deliberately does not list them.
+
 Anything else that serves the goal and fits the principles is welcome. When in doubt, choose what makes the loop more real and more legible.
 
 ### The morning report
