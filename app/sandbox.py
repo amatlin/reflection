@@ -20,12 +20,18 @@ data, so we fail loudly instead. See specs/first-test.md.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from dotenv import dotenv_values
 
 # What the page gets instead of the real PostHog key in the sandbox.
 SANDBOX_POSTHOG_KEY = "phc_sandbox_no_capture"
+
+# A Supabase API URL is a bare origin such as https://<project-ref>.supabase.co.
+# The example placeholder, quotes, spaces or a dashboard link with a path all fail
+# later as an unreadable DNS or HTTP error, so we catch them here.
+SUPABASE_URL_PATTERN = re.compile(r"^https?://[a-z0-9.-]+(:[0-9]+)?/?$")
 
 
 class SandboxError(RuntimeError):
@@ -40,9 +46,15 @@ def problems(settings, production_env: dict) -> list[str]:
         found.append("SUPABASE_URL is empty: point it at the sandbox Supabase project")
     elif url == (production_env.get("SUPABASE_URL") or ""):
         found.append("SUPABASE_URL is the production project (same as in .env)")
-    if not settings.supabase_anon_key:
+    elif not SUPABASE_URL_PATTERN.match(url):
+        found.append(f"SUPABASE_URL does not look like https://<project-ref>.supabase.co (got {url!r}): "
+                     "copy the Project URL from the sandbox project (Project Settings > Data API)")
+    key = settings.supabase_anon_key
+    if not key:
         found.append("SUPABASE_ANON_KEY is empty: the site reads and writes events with it "
                      "(Supabase dashboard > Project Settings > API Keys > the publishable key, or the legacy anon key)")
+    elif "<" in key or key.strip() != key or key.startswith(("'", '"')):
+        found.append("SUPABASE_ANON_KEY looks like a placeholder or has quotes/spaces around it")
     if settings.stripe_secret_key:
         found.append("STRIPE_SECRET_KEY is set; the sandbox has no shop")
     return found
