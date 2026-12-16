@@ -43,7 +43,7 @@ def site_url():
         "SANDBOX": "true",
         "SUPABASE_URL": "https://sandbox-test.invalid",
         "SUPABASE_SERVICE_ROLE_KEY": "test",
-        "SUPABASE_ANON_KEY": "eyJtest.eyJtest.sig",
+        "SUPABASE_ANON_KEY": "sb_publishable_test",
     }
     proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(port)],

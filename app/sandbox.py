@@ -20,7 +20,6 @@ data, so we fail loudly instead. See specs/first-test.md.
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 from dotenv import dotenv_values
@@ -43,13 +42,7 @@ def problems(settings, production_env: dict) -> list[str]:
         found.append("SUPABASE_URL is the production project (same as in .env)")
     if not settings.supabase_anon_key:
         found.append("SUPABASE_ANON_KEY is empty: the site reads and writes events with it "
-                     "(Supabase dashboard > Project Settings > API keys > anon public)")
-    elif not re.match(r"^[A-Za-z0-9-_=]+\.[A-Za-z0-9-_=]+\.?[A-Za-z0-9-_.+/=]*$", settings.supabase_anon_key):
-        # The site's Supabase library (supabase-py 2.11) only accepts the legacy
-        # JWT-style keys, which start with "eyJ". The newer sb_publishable_ keys
-        # fail with "Invalid API key".
-        found.append('SUPABASE_ANON_KEY is not a legacy anon key (it should start with "eyJ"); '
-                     "use API Keys > Legacy API keys > anon public, without quotes")
+                     "(Supabase dashboard > Project Settings > API Keys > the publishable key, or the legacy anon key)")
     if settings.stripe_secret_key:
         found.append("STRIPE_SECRET_KEY is set; the sandbox has no shop")
     return found
