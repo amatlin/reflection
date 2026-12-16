@@ -44,11 +44,13 @@ Real, live behavioral data is hard to find outside of a job. Public datasets are
 - Gift shop with Stripe Checkout (pay-what-you-wish donation) — homepage strip only
 - Deployed to Cloud Run
 
-6. Simulated traffic — AI agents
-- 10-20 agents with distinct personas that browse the site via headless browsers
-- Agents navigate the walkthrough at different speeds, click different chips, leave questionnaire responses
-- Hybrid approach: Playwright handles browser mechanics, Claude decides what to do at each step
-- Generates realistic traffic patterns and meaningful text data for the UMAP visualization
+6. Agents on both sides of the site (charter: [specs/reflection-agents.md](specs/reflection-agents.md), principles only, no task list)
+- Purpose: a ladder from novice (rung A, explain how one click becomes a number on a dashboard) to understanding what data analysis really is (rung B, in George Box's sense). Floor first, then the climb
+- Users and analysts: user agents visit in a real browser, labelled in the event schema; analysts study behaviour, write opportunity analyses, and a manager analyst prioritises
+- Evals: educational success, ledger quality, website accessibility
+- Every agent leaves an artifact; a traceable ledger of improvements; the work is visible on the site
+- Safe overnight deploys with verification and rollback; hard limits on spend, data, schema and merging
+- Later: a shopper persona once a simulated checkout exists; scheduled runs
 
 7. Sandbox
 - Gallery page at `/sandbox` featuring analyses of Reflection's public BigQuery data

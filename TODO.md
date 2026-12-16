@@ -24,10 +24,12 @@ Open work items for Reflection. The [lab notebook](LAB_NOTEBOOK.md) tracks what'
 
 ## Simulated traffic — AI agents
 
-- Design 10-20 agent personas
-- Build hybrid agent system (Playwright + Claude for decisions)
+- Overnight agent runs per specs/reflection-agents.md (principles and hard limits; the agents choose the work)
+- Fix exhibit_funnel step mapping: exhibit.js sends "hello" and "event-stream", which the mart does not map
+- Decide whether headline marts should exclude agent traffic
+- Real egress control for the agent container (proxy on an internal Docker network)
+- Shopper persona after a simulated checkout exists
 - Schedule agents to run daily with staggered timing
-- Decide whether to tag agent traffic or leave it unlabeled
 
 ## Mobile
 
