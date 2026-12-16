@@ -5,8 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## If you are an autonomous agent
 
 "Session Start", "Session Handoff" and "Ideas before code" below are for sessions
-with Anna at the keyboard. If you
-are one of Reflection's agents working on your own (an analyst, researcher,
+with Anna at the keyboard. If you are one of Reflection's agents working on your own (an analyst, researcher,
 engineer, or any role in `agents/roles/`), follow these instead:
 
 - **Your rules are the charter, `specs/reflection-agents.md`, and your role file.**
@@ -14,7 +13,7 @@ engineer, or any role in `agents/roles/`), follow these instead:
   tone are in `spirit.md`; changes to `spirit.md` go to Anna, never directly.
 - **Don't stop to ask what to work on** and don't wait for permission to write code
   inside your role. Do record what you did, as an artifact, per the charter.
-- **Read little.** `LAB_NOTEBOOK.md` is long: read only its last entry, if any.
+- **Read little.** From `LAB_NOTEBOOK.md`, read only the last entry.
   Never read `archive/`.
 - **Never touch production data.** Run dbt only with the default `dev` target
   (dataset `reflection_dev`); never `--target prod`, never write to the
@@ -67,7 +66,7 @@ At the beginning of every conversation, read these files in order before doing a
 
 1. `README.md` — what the project is and current state
 2. `TODO.md` — open work
-3. `LAB_NOTEBOOK.md` — what happened recently: read the last few entries (the file is oldest first and long), not the whole file
+3. `LAB_NOTEBOOK.md` — what happened recently: read the last few entries (oldest first)
 4. `spirit.md` — creative identity, purpose and tone
 5. `architecture.md` — system design
 
