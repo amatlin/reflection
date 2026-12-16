@@ -41,9 +41,9 @@ So there are **two loops**:
   again. The second half of the question is **how many outer-loop trials it takes** before the evals
   are good enough that a run, left alone, reliably produces a much better site.
 
-The outer loop is where the human is today: Anna reads the result and changes the evals. A later
-experiment could hand that to an agent too. **[Anna?]** Is that the right place for you, and only
-there?
+The outer loop is where the human is: Anna reads the result and changes the evals, between runs
+only (Anna confirmed this as her current thinking, 2026-12-16). A later experiment could hand that
+to an agent too.
 
 The constraints are the experiment's knobs: the evals, the number of visitors, the number and kind
 of team agents, the creative freedom, N chances and M dollars.
@@ -151,7 +151,7 @@ half of the research question.
 
 ## 9. Open questions for Anna
 
-1. Is section 1 your question, in your words? Anything missing? Is the outer loop (refining the evals) the only place a human is involved?
+1. Is section 1 your question, in your words? Anything missing?
 2. How much of the scorer's output does the team see (section 3)?
 3. Release manager: in the first runs, or previews only?
 4. Starting values for N and M? Suggestion: N = 3 chances, M = $2.
