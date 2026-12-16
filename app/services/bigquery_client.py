@@ -76,6 +76,10 @@ def get_latest_metrics() -> dict | None:
             return None
 
         data = dict(rows[0])
+        # An aggregate with no matching rows still returns one row of NULLs.
+        # Treat that as "no data" so the template shows its placeholder.
+        if data.get("metric_date") is None:
+            return None
         _cache["data"] = data
         _cache["fetched_at"] = time.time()
         return data
