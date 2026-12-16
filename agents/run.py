@@ -30,13 +30,7 @@ def check_key(model: str) -> None:
     key = os.environ.get("REFLECTION_AGENT_API_KEY", "").strip()
     if not key or key in ("...", "<key>"):
         sys.exit("REFLECTION_AGENT_API_KEY is not set. Export the agents' Claude API key "
-                 "(it starts with sk-ant-api) in this terminal.")
-    if key.startswith("sk-ant-oat"):
-        sys.exit("REFLECTION_AGENT_API_KEY looks like a Claude Code sign-in token, not an API key. "
-                 "Create an API key at console.anthropic.com (it starts with sk-ant-api).")
-    if not key.startswith("sk-ant-api"):
-        sys.exit("REFLECTION_AGENT_API_KEY doesn't look like a Claude API key (they start with "
-                 "sk-ant-api). Check for quotes or a partial paste.")
+                 "in this terminal.")
     try:
         anthropic.Anthropic(api_key=key).models.retrieve(model)
     except anthropic.AuthenticationError:
