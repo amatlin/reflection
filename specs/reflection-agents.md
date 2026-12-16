@@ -24,48 +24,56 @@ Every turn of the loop leaves something behind that a person can read: a visit, 
 
 Because the loop optimises toward whatever goal we state, the goal has to be explicit.
 
-## 2. The purpose: a ladder from novice to aspiring analyst
+## 2. The purpose: a ladder from novice to analyst
 
 "Education" is too broad to optimise for, and every optimisation in this loop follows from the purpose. So here it is, exactly:
 
-> **Reflection takes a visitor with no data background as far as they want to go up one ladder: from being able to explain how one click becomes a number on a dashboard (rung A) to understanding how events, a warehouse, dbt models and metrics fit together, having run a real query on the live warehouse and read its SQL (rung B).**
+> **Reflection takes a visitor with no data background as far as they want to go up one ladder: from being able to explain how one click becomes a number on a dashboard (rung A) to understanding what data analysis really is (rung B): that every event, model and metric is a simplified, chosen picture of what people did, and that analysis is a loop of question, data, and a better question.**
+
+The top of the ladder is George Box's view of analysis, not SQL. Two ideas from him anchor it: *all models are wrong, but some are useful* (his 1976 paper "Science and Statistics" and his 1979 essay on robustness), and analysis as iterative learning, where a conjecture meets data, the data revises the conjecture, and the revised conjecture asks for new data. Running a query is the mechanical part. It sits in the middle of the ladder, as a means, not the summit.
 
 The visitor is the site's own data. The thing they learn about is the thing that is happening to their own clicks as they read. That is what makes Reflection different from a tutorial, and every change should keep it that way. Shopping may come later as a secondary goal. Do not optimise for it now.
 
 ### The rungs
 
-| Rung | The visitor can… | Check (in their own words, scored against a rubric) |
+Checks test understanding, not recall: a visitor who memorised the word "warehouse" should not pass. Each check asks them to apply an idea to something on this page.
+
+| Rung | The visitor understands… | Check (in their own words, scored against a rubric) |
 | --- | --- | --- |
 | **0. Arrived** | Nothing yet. They have landed and started reading | None |
-| **A. The journey of a click** | Explain, in plain words, what happens to a click after they make it: it is captured, stored, transformed and turned into a number someone looks at | "In one or two sentences, what happens to a click after you make it?" |
-| **A+. The pieces** | Name the main parts (events, a live stream, a warehouse, models, metrics) and say what each one is for, using this site as the example | "Which part of this site's pipeline turns raw clicks into a daily number, and why isn't that done the moment you click?" |
-| **B. The working stack** | Explain how a metric is built from raw events through models, and have run a real query against the live warehouse, read its SQL, and read the result | They ran a curated query and can answer: "Pick one number on this site. Which events is it built from, and what would make it wrong?" |
+| **A. The journey of a click** | That their click is captured, stored, transformed and turned into a number someone looks at, and roughly why each step exists | "You clicked a button a minute ago. Where is that click now, and what had to happen for it to show up in a number on this page?" |
+| **A+. The machinery** | The parts of this site's pipeline (events, the live stream, the warehouse, dbt models, metrics), what each is for, and how a metric is built from events. They have run a curated query and read its SQL | "Pick one number on this site. Which events is it built from, and what would make it wrong?" |
+| **B. What analysis really is** | That an event schema, a model and a metric are each a choice that simplifies reality, so every number leaves something out; and that analysis is a loop: a question, the data, and a better question | "This site counts 'visitors'. What does that number miss about real people, and is it still useful? What would you ask next, and what data would you need?" |
 
-Rung A is the floor, B is the ceiling. Rubrics for each check go in `lab/rubrics/`, written before any scoring, with three or four sample answers scored by hand as anchors.
+A good B answer names a real blind spot (a shared laptop is one visitor, an ad blocker means zero, an agent is not a person), still says what the number is good for, and proposes a next question. Rubrics for each check go in `lab/rubrics/`, written before any scoring, with three or four sample answers scored by hand as anchors.
+
+### The loop is the lesson
+
+The improvement loop teaches rung B by doing it in public. Each ledger entry on the lab page (section 4) is Box's loop on a small scale: agents saw some behaviour, someone made a conjecture, a change tested it, the measured result confirmed or overturned it, and a new question followed. Write the lab page so a visitor can see that, including the conjectures that turned out wrong. The honest caveat below (agents are a stand-in for people) is itself a rung B lesson: the agents are a model of visitors, wrong in known ways, and still useful.
 
 ### What we optimise
 
 1. **First, nobody falls off below A.** The primary metric is the share of visitors who reach rung A. A novice who leaves understanding the journey of a click is a success, even if they never go further.
 2. **Then, the climb.** Of those who reach A, the share who go on to A+ and B, for the visitors who want to. Make each next rung visible and inviting, never required.
-3. **Never trade the floor for the ceiling.** A change that gets more analysts to B but loses novices before A is a regression. Every experiment reports both, broken down by persona.
+3. **Never trade the floor for the ceiling.** A change that gets more visitors to B but loses novices before A is a regression. Every experiment reports both, broken down by persona.
 
 ### How we measure it
 
 | Metric | What it tells us | Where it comes from |
 | --- | --- | --- |
-| Highest rung reached | The headline: the distribution of visitors across 0, A, A+, B | The checks above, plus behaviour (a query run counts toward B) |
+| Highest rung reached | The headline: the distribution of visitors across 0, A, A+, B | The checks above, plus behaviour (a query run counts toward A+) |
 | Walkthrough reach | Which of the 5 steps visitors reach, and where they drop off | `funnel_step` events, `exhibit_funnel` mart |
 | Engagement per step | Whether they try what each step offers: fire an event, run a query chip, ask an insight question, leave a thought | Event counts per visit |
 | Friction | Where visitors got confused or stuck, and on which rung | User-agent transcripts (their stated reasoning at each step) |
-| Quality of thoughts | Whether step 5 responses show reflection on the pipeline | Questionnaire text, scored against a rubric |
+| Quality of thoughts | Whether step 5 responses show rung B thinking: what the data misses, what to ask next | Questionnaire text, scored against a rubric |
 
 The checks themselves are a site change. Propose them early (M7) as one optional "check your understanding" moment at the end of the walkthrough that asks the A question and offers the harder ones to anyone who wants to keep going. It is good teaching in itself, and it gives the loop its main signal.
 
-**What "running a real query" means.** Visitors do not type SQL. Today they click a warehouse chip: the server runs one of a fixed set of queries against BigQuery (`app/routes/query.py`, results cached for up to 24 hours), and the page shows the SQL alongside the result. That is what rung B counts, and it stays that way: **curated or parameterised queries only.** Good ways to strengthen rung B are more curated queries that teach something, parameters a visitor can choose from a fixed list (a date range, a dimension to group by), and better explanations of the SQL they see. An open SQL box for the public is out of scope: it brings BigQuery cost and data exposure risk. Do not build or propose one unless Anna asks.
+**Queries are mechanics, not the goal.** Visitors do not type SQL, and there is no SQL sandbox. A warehouse chip runs one of a fixed set of queries against BigQuery (`app/routes/query.py`, results cached for up to 24 hours), and the page shows the SQL next to the result. That serves rung A+. Ways to help visitors toward B matter more than more query features: showing what a metric leaves out, showing two reasonable definitions of the same metric giving different numbers, showing a question that the data revised. An open SQL box is out of scope unless Anna asks for one.
 
 ### Personas span the ladder
 
-User agents should cover the whole ladder, not cluster at the top. At minimum: a true novice who has never heard the word "warehouse" (should reach A), a curious student (A, maybe A+), and an aspiring analyst who knows some SQL and wants to see a real stack (should reach B). Tell each persona where it starts and what it wants, and score each visit by the highest rung it reached, from its answers to the checks and what it did.
+User agents should cover the whole ladder, not cluster at the top. At minimum: a true novice who has never heard the word "warehouse" (should reach A), a curious student (A, maybe A+), and an aspiring analyst who knows some SQL and wants to see a real stack (should reach B). Beware that a capable model can recite Box: score a persona on whether it applies the idea to this site's own numbers, not on whether it uses the vocabulary. Tell each persona where it starts and what it wants, and score each visit by the highest rung it reached, from its answers to the checks and what it did.
 
 ### The honest caveat (a principle, not a footnote)
 

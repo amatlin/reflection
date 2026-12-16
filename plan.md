@@ -45,7 +45,7 @@ Real, live behavioral data is hard to find outside of a job. Public datasets are
 - Deployed to Cloud Run
 
 6. Agents on both sides of the site (charter: [specs/reflection-agents.md](specs/reflection-agents.md))
-- Purpose the site improves toward: a ladder from novice to aspiring analyst. Rung A: a visitor with no data background can explain how one click becomes a number on a dashboard. Rung B: they understand how events, a warehouse, dbt models and metrics fit together, having run a real (curated) query. Optimise the floor (reach A) first, then the climb
+- Purpose the site improves toward: a ladder from novice to analyst. Rung A: a visitor with no data background can explain how one click becomes a number on a dashboard. Rung B: they understand what data analysis really is, in George Box's sense (every event, model and metric is a useful simplification; analysis is a loop of question, data, better question). Queries are mechanics in the middle (A+). Optimise the floor (reach A) first, then the climb
 - User agents: personas that visit in a real browser (Claude decides, Playwright clicks), labelled in the event schema with is_agent, agent_persona and agent_run_id
 - Researcher agents: study transcripts and the warehouse, rank findings, propose evidenced site changes
 - Release manager agent: deploys to Cloud Run with a no-traffic smoke test first, rolls back on failure, keeps a deploy log
