@@ -45,11 +45,13 @@ Real, live behavioral data is hard to find outside of a job. Public datasets are
 - Deployed to Cloud Run
 
 6. Agents on both sides of the site (charter: [specs/reflection-agents.md](specs/reflection-agents.md))
-- Goal the site improves toward: education (capture, store, transform, analyse), measured by walkthrough reach, engagement per step, an understanding check, and friction found by agents
+- Purpose the site improves toward: a ladder from novice to aspiring analyst. Rung A: a visitor with no data background can explain how one click becomes a number on a dashboard. Rung B: they understand how events, a warehouse, dbt models and metrics fit together, having run a real (curated) query. Optimise the floor (reach A) first, then the climb
 - User agents: personas that visit in a real browser (Claude decides, Playwright clicks), labelled in the event schema with is_agent, agent_persona and agent_run_id
 - Researcher agents: study transcripts and the warehouse, rank findings, propose evidenced site changes
 - Release manager agent: deploys to Cloud Run with a no-traffic smoke test first, rolls back on failure, keeps a deploy log
 - The loop: users visit, researchers learn, the site changes, users visit again
+- Every agent leaves an artifact; findings, visits and a traceable ledger of improvements (behaviour → finding → change → deploy → result) are shown on a public `/lab` page
+- A growing cast of roles (reviewer, experiment designer, improver, curator, auditor, more personas), each with a role card
 - Runs locally and in a hardened Docker container, with a walkthrough doc
 - Later: a shopper persona once a simulated checkout exists; scheduled runs
 
