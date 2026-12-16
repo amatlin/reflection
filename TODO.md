@@ -24,7 +24,7 @@ Open work items for Reflection. The [lab notebook](LAB_NOTEBOOK.md) tracks what'
 
 ## Simulated traffic — AI agents
 
-- First test per specs/first-test.md: user agent built (agents/); next a watched visit on Anna's laptop, then the analyst agent reading transcripts; cost measured
+- First test per specs/first-test.md: user agent built (agents/); next a watched visit on Anna's laptop, then the analyst agent; user visits work end to end (2026-12-16). Data analyst built (agents/warehouse.py, agents/analyst.py): Anna to edit agents/roles/data_analyst.md and run it, cost measured. Later: user researcher role (transcripts, exit interview, comprehension check), a shared findings channel, and an engineer agent with write access in a container
 - The site's insight summaries call `claude-sonnet-4-20250514` (app/services/claude_client.py); check it is still served and consider a current model
 - Then size the larger experiment (evals x orchestrator freedom x N rollbacks x M resources) from the test's numbers
 - Fix exhibit_funnel step mapping: exhibit.js sends "hello" and "event-stream", which the mart does not map
