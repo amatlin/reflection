@@ -17,6 +17,8 @@ Reflection is a website that tracks and analyses its own usage. Agents work on *
 
 Together they form a **loop**: users visit, analysts learn from the behaviour, the site changes, users visit again, and we see whether it got better. Over time the website evolves toward its purpose, so the purpose has to be explicit.
 
+**Any roles this charter names are only a guideline.** Users, analysts, a manager analyst, evaluators and the rest illustrate the idea. Define, merge, rename or replace roles as you see fit, as long as the principles hold: for example, nobody judges their own work.
+
 ## 2. The purpose: a ladder from novice to analyst
 
 > **Reflection takes a visitor with no data background as far as they want to go up one ladder: from being able to explain how one click becomes a number on a dashboard (rung A) to understanding what data analysis really is (rung B): that every event, model and metric is a simplified, chosen picture of what people did, and that analysis is a loop of question, data, and a better question.**
@@ -93,7 +95,7 @@ How you build them is up to you. Every eval follows these rules:
    - whether it needs a model at all.
 
    Prefer deterministic code wherever judgement isn't needed.
-8. **Ideas compete, and someone else chooses.** Analysts write opportunity analyses: the idea, who it helps on the ladder, the evidence, the expected impact, the effort and the risk. A separate manager analyst, who doesn't write opportunities, prioritises them and records what it chose not to do and why. Anna can overrule it.
+8. **Ideas compete, and someone else chooses.** Analysts write opportunity analyses: the idea, who it helps on the ladder, the evidence, the expected impact, the effort and the risk. Someone who didn't write them, such as a manager analyst, prioritises them and records what it chose not to do and why. Anna can overrule it.
 9. **Agents are visitors.** User agents interact only through the browser, like a person.
 10. **Label everything.** Every event an agent causes is labelled with `is_agent`, `agent_persona` and `agent_run_id`, so agents are never mistaken for humans in the data. Labelling is live and verified before agents visit the live site in any volume.
 11. **Legible over clever.** Hand-written loops, plain Python, small files, no agent frameworks. Anna learns from this code. Explain what you build, including where and how agents run and how they are contained, in docs written for a data scientist new to agents.
