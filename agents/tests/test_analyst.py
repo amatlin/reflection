@@ -89,7 +89,9 @@ def test_a_scripted_analysis_writes_findings_and_a_report(db, tmp_path, monkeypa
     assert summary["end_reason"] == "finished"
     assert summary["findings"] == 1 and summary["queries"] == 1
     # The schema is in the system prompt, and the query result came back to the model.
-    assert "## raw_events (3 rows)" in fake.requests[0]["system"]
+    system = fake.requests[0]["system"]
+    assert system.startswith("# The site's purpose") and "## raw_events (3 rows)" in system
+    assert "DRAFT" not in system  # the note to Anna stays out of the prompt
     out = tmp_path / "analyses" / summary["run_id"]
     records = [json.loads(l) for l in (out / "transcript.jsonl").read_text().splitlines()]
     query = next(r for r in records if r["kind"] == "tool" and r["name"] == "run_sql")
@@ -98,3 +100,14 @@ def test_a_scripted_analysis_writes_findings_and_a_report(db, tmp_path, monkeypa
     assert finding["title"] == "Only one visit" and finding["run_ids"] == [RUN_ID]
     assert "Only one visit" in (out / "report.md").read_text()
     assert "data_analyst" in (tmp_path / "runs" / "ledger.csv").read_text()
+
+
+def test_staff_agents_get_the_purpose_from_the_shared_documents_and_visitors_do_not():
+    from agents import shared
+    context = shared.staff_context()
+    assert "all models are wrong" in context            # spirit.md
+    assert "### The rungs" in context                   # charter section 2
+    assert "Ledger quality" in context                  # charter section 3
+    assert "## 4. Principles" not in context            # and nothing more of the charter
+    persona = (loop.PERSONAS_DIR / "curious_student.md").read_text()
+    assert "rung" not in (loop.SYSTEM_PROMPT + persona).lower()

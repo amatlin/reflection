@@ -31,6 +31,7 @@ import duckdb
 
 from .costs import call_cost
 from .loop import _append_ledger, _block_to_dict
+from .shared import staff_context
 from .warehouse import DEFAULT_DB, TABLE_NOTES
 
 AGENTS_DIR = Path(__file__).parent
@@ -44,10 +45,13 @@ MAX_RESULT_CHARS = 6000
 LADDER_RUNGS = ["A", "A+", "B", "none"]
 EVALS = ["educational_success", "ledger_quality", "accessibility", "feel"]
 
-SYSTEM_PROMPT = """You are an analyst working on the Reflection website, a site that teaches
-people how product analytics works by showing its own data pipeline. Simulated visitors
-(AI agents playing personas) have used a sandbox copy of the site. Their activity is in a
-DuckDB warehouse you can query with run_sql.
+SYSTEM_PROMPT = """{purpose}
+
+# Your work
+
+You are an analyst on the Reflection website. Simulated visitors (AI agents playing
+personas) have used a sandbox copy of the site. Their activity is in a DuckDB warehouse
+you can query with run_sql.
 
 {role}
 
@@ -170,14 +174,15 @@ def run_analysis(
     budget_dollars: float = 0.50,
     client: anthropic.Anthropic | None = None,
 ) -> dict:
-    role_text = (ROLES_DIR / f"{role}.md").read_text()
+    # Notes to people in <!-- comments --> are not sent to the model.
+    role_text = re.sub(r"<!--.*?-->", "", (ROLES_DIR / f"{role}.md").read_text(), flags=re.S).strip()
     analysis_id = new_analysis_id(role)
     out_dir = ANALYSES_DIR / analysis_id
     out_dir.mkdir(parents=True, exist_ok=True)
 
     con = connect_read_only(Path(db_path))
     client = client or anthropic.Anthropic(api_key=os.environ["REFLECTION_AGENT_API_KEY"].strip())
-    system = SYSTEM_PROMPT.format(role=role_text, schema=describe_warehouse(con))
+    system = SYSTEM_PROMPT.format(purpose=staff_context(), role=role_text, schema=describe_warehouse(con))
     messages: list[dict] = [{"role": "user", "content": "Begin your analysis."}]
 
     calls, findings = [], []
