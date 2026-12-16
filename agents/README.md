@@ -76,7 +76,7 @@ Agents must never write to production data. In sandbox mode (`SANDBOX=true`):
 - **A start-up check** (`app/sandbox.py`) refuses to start if the Supabase project is
   production's or a Stripe key is set.
 
-The browser itself only talks to the site and PostHog's script host. Every other
+The browser itself only talks to the site, its web fonts and PostHog's script host. Every other
 request is blocked and listed in the transcript.
 
 ## Agent tagging

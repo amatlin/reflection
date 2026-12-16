@@ -13,10 +13,39 @@ import json
 import os
 import sys
 
+import anthropic
+
 from .loop import DEFAULT_MODEL, run_visit, total_spent
 
 DEFAULT_BASE_URL = "http://localhost:8001"
 RUN_CAP_DOLLARS = 10.0  # the charter's hard limit per run; see specs/reflection-agents.md
+
+
+def check_key(model: str) -> None:
+    """Fail early, in one line, if the agents' key can't be used.
+
+    Looking up the model is free, so it confirms the key works before the
+    browser opens or any money is spent.
+    """
+    key = os.environ.get("REFLECTION_AGENT_API_KEY", "").strip()
+    if not key or key in ("...", "<key>"):
+        sys.exit("REFLECTION_AGENT_API_KEY is not set. Export the agents' Claude API key "
+                 "(it starts with sk-ant-api) in this terminal.")
+    if key.startswith("sk-ant-oat"):
+        sys.exit("REFLECTION_AGENT_API_KEY looks like a Claude Code sign-in token, not an API key. "
+                 "Create an API key at console.anthropic.com (it starts with sk-ant-api).")
+    if not key.startswith("sk-ant-api"):
+        sys.exit("REFLECTION_AGENT_API_KEY doesn't look like a Claude API key (they start with "
+                 "sk-ant-api). Check for quotes or a partial paste.")
+    try:
+        anthropic.Anthropic(api_key=key).models.retrieve(model)
+    except anthropic.AuthenticationError:
+        sys.exit("The API rejected REFLECTION_AGENT_API_KEY (401). The key may be revoked, "
+                 "mistyped, or from a different organization. Create a fresh one in the Console.")
+    except anthropic.NotFoundError:
+        sys.exit(f"The key works, but model {model} isn't available to it.")
+    except anthropic.APIConnectionError:
+        sys.exit("Couldn't reach the Claude API. Check your internet connection.")
 
 
 def main() -> None:
@@ -30,8 +59,7 @@ def main() -> None:
     parser.add_argument("--headed", action="store_true", help="Show the browser window so you can watch.")
     args = parser.parse_args()
 
-    if "REFLECTION_AGENT_API_KEY" not in os.environ:
-        sys.exit("Set REFLECTION_AGENT_API_KEY first (the agents' own Claude key).")
+    check_key(args.model)
 
     spent = total_spent()
     if spent + args.budget > RUN_CAP_DOLLARS:
