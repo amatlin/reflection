@@ -20,8 +20,14 @@ The self-referential loop is the core idea. The site's only content is its own d
 
 Warm but matter-of-fact. The site explains what's happening clearly and without jargon where possible. Technical terms are used when they're the right words, and explained when they're not obvious. No hype, no cleverness for its own sake. The goal is for someone to leave understanding something they didn't before.
 
+Interactive and engaging, and authoritative without being too serious. Visitors learn by doing things on the page, the facts are right and said with confidence, and there is room for warmth and play when it helps someone understand.
+
 ## What a Visitor Should Walk Away With
 
-A high-level picture of how data flows through a modern analytics pipeline: capture → store → transform → analyze. And the option to dig deeper into any piece — click a query chip to see the actual SQL, read the dbt model that built the table, watch your own events arrive in real time.
+At the least: how one click becomes a number on a dashboard. Their click is captured, stored, transformed and analyzed, and they can say roughly why each step exists.
+
+Further, for anyone who wants to keep going: the machinery behind it. Click a query chip to see the actual SQL, read the dbt model that built the table, watch your own events arrive in real time.
+
+And at the top: what data analysis really is. Every event, model and metric is a choice that simplifies what people actually did, so every number leaves something out, and is still useful. In George Box's words, all models are wrong, but some are useful. Analysis is a loop: a question, the data, and a better question.
 
 The depth is up to the visitor. The surface should be accessible to anyone.

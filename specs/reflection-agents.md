@@ -54,7 +54,7 @@ An AI agent already knows what a data warehouse is, so its "understanding" mostl
 
 This charter is really an approach to evals. The loop can only improve the site if it can tell better from worse, so evals are as much a product as the agents. Anna cares about three things:
 
-1. **Educational success.** Evaluator agents with varying experience in data analysis, from a true novice to a seasoned statistician, visit the site and rate it from their own point of view, and answer the checks for their level. Read per evaluator, floor first, never as one average.
+1. **Educational success.** Evaluator agents with varying experience in data analysis, from a true novice to a seasoned statistician, visit the site and rate it from their own point of view, and answer the checks for their level. They also say whether the site felt **engaging** (did it make them want to try things and keep going?) and **trustworthy** (authoritative without being too serious: did they believe it, and did it feel human?). Read per evaluator, floor first, never as one average.
 2. **Ledger quality.** Each recorded change to the website is well scoped and clearly explained: one idea, a change that does what it says and nothing else, an explanation a novice could follow, evidence that supports it, and an honest result, including null and negative ones.
 3. **Website accessibility.**
    - **User-friendly:** accessible, easy to enter and easy to navigate.
