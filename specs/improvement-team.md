@@ -1,0 +1,145 @@
+# The improvement team: agents that make a website better against evals
+
+> **DRAFT for Anna to correct.** Written 2026-12-16 from what Anna talked through by voice on a walk,
+> as relayed by the project's coordinator, plus her typed messages that day. Some of it is paraphrase,
+> and some of it is filled in by Claude. Nothing in here gets built until Anna has read it and said so.
+> Where it says **[Anna?]**, the choice is hers.
+
+This spec sits under the charter (`specs/reflection-agents.md`). The charter says *how* agents
+behave: its principles and hard limits. This spec says *what the experiment is*: the setup, the
+team, its tools, and how runs are scored and compared. Where the two differ, the charter wins
+until Anna changes it.
+
+---
+
+## 1. The question
+
+In Anna's words (from the call):
+
+> "I'd like this project to be about websites that are initialized at some state, and then given a
+> set of evals or metrics or some other notion of what is good, the team of agents gets a number of
+> chances and a budget to improve the experience of that website."
+
+Reflection is the first website. It is deliberately imperfect: "a toy for us to start with", to
+refine the system of agents. The thing we are building is the **system**: a team, its tools, its
+rules and its scoring, that could be pointed at another website later.
+
+The experiment's knobs, from earlier the same day: *what does the website look like depending on
+the evals we set and the creative freedom we give the team, with N chances and M budget?*
+
+## 2. The setup, as a loop
+
+If you know reinforcement learning, this is close to an episode. If you know A/B testing, it is
+close to a sequence of experiments with a holdout.
+
+| Piece | In this project |
+| --- | --- |
+| **Environment** | The website at a known starting state: a git commit, running locally in the agent sandbox. |
+| **Simulated users** | Visitor agents with personas (Maya, the curious student, and more). They use the site through a real browser and never see its purpose. |
+| **Goal** | The site's purpose ladder (`spirit.md`, charter section 2): floor first, then the climb. |
+| **Score** | The evals and metrics (section 3). Scored by judges *outside* the team. |
+| **A chance** | One iteration: observe, decide, change, verify, score (section 5). A run gets **N** of them. |
+| **Budget** | **M** dollars of model spend for the whole run, all roles included, within the charter's $10 cap. |
+| **Outcome** | The site at the end, its score after each chance, and the ledger of what changed and why. |
+
+A **run** starts from a recorded state and ends when the N chances or the M dollars run out, or the
+team decides to stop. Runs are cheap and repeatable, so we can set one beside another.
+
+## 3. Two kinds of "good", and who measures them
+
+Anna: *"we have some notion of evals that are not measurable, but also some metrics that are
+measurable ... we don't want the internal team agents to be the ones running the evals."*
+
+**Measurable metrics** (deterministic code, no model):
+- Visit outcomes from the simulated warehouse: completion of the walkthrough, where visitors stop, errors, time per step.
+- Accessibility checks: every page loads, every link and route works, every button is visible and clickable, nothing overlaps, on desktop and at 375×812.
+
+**Judged evals** (a model, with a fixed rubric):
+- Educational success: evaluator visitors of different data experience answer the ladder's checks after a visit.
+- The site's feel: "interactive and engaging, and authoritative without being too serious."
+- Ledger quality: is each change well scoped, clearly explained, honestly reported?
+
+**The separation.** There are two sets of signals:
+- **The team's own signals.** The analyst and researcher study visits and write findings. That is the team doing its job: understanding the site and finding opportunities.
+- **The official score.** Run by a separate **scorer**, after each chance, with its own visitors and judges that the team can't see, prompt or edit. The team sees the score, not the rubric's inner workings or the judges' visits.
+
+This is a held-out test set. If the team could see and tune against the scorer, it would learn to
+please the scorer instead of improving the site (Goodhart's law). The same principle is in the
+charter: nobody judges their own work.
+
+**[Anna?]** How much of the scorer's output does the team see after each chance: the scores only, the
+scores plus one-line reasons, or nothing until the run ends?
+
+## 4. The team and its toolkits
+
+Each role gets a role card (charter principle 7) before it gets code. Roles are a starting point,
+not a fixed cast.
+
+| Role | Job | Toolkit (what it can touch) | Exists today? |
+| --- | --- | --- | --- |
+| **Visitors** (outside the team) | Use the site in character | Browser tools: look, click, type, scroll, go back, wait, finish. Blocked from production hosts and the shop. | Yes: `agents/loop.py`, one persona |
+| **Data analyst** | Understand the website and its visitors' experience across many visits; find opportunities | Read-only SQL on the simulated warehouse; `write_finding` | Built, PR 10, not yet run |
+| **User researcher** | Understand individual experiences in depth: why visitors did what they did | Read transcripts and screenshots; exit interviews (asks a visitor follow-up questions in character, after its visit); `write_finding` | No |
+| **Product manager / team lead** | Read the channel, decide what to try next, write a brief, spend the budget. Replaces the charter's "manager analyst" | Read the channel and the ledger; `write_brief`; sees remaining N and M; may stop the run | No |
+| **Engineer** | Turn a brief into a change on the site | A container with the repo on a branch: shell, file edits, run the site locally, run the accessibility checks, take screenshots of a preview. No production credentials. | No |
+| **Scorer** (outside the team) | Score the site after each chance | Its own visitors (evaluator personas), the accessibility scripts, rubric judges | Partly: visitors exist; the rest is new |
+| **Release manager** (optional) | Deploy a scored change to the live site | Deploy and rollback, per charter principle 17 | No. **[Anna?]** In or out of the first runs? |
+
+**The team channel.** Researcher and analyst post findings; the PM posts briefs; the engineer posts
+what it changed; the scorer posts scores. One append-only file per run, `agents/channel/<run>.jsonl`,
+with every entry linked to the entries it came from. It is the run's shared memory and the raw
+material for the ledger. Findings already have this shape (PR 10).
+
+## 5. One chance, step by step
+
+1. **Observe.** Visitors visit (a few personas, a few visits each). The warehouse is rebuilt.
+2. **Understand.** The analyst and researcher study the visits and post findings with opportunities.
+3. **Decide.** The PM reads the channel and the ledger, picks one opportunity, and writes a brief: the change, the rung it should help, the signal it should move, and what would count as failure.
+4. **Change.** The engineer builds it on a branch in its container, and runs the site and the accessibility checks locally. A failing check sends it back, at the cost of the engineer's budget, not a chance.
+5. **Score.** The scorer runs on the changed site and posts the score next to the previous one.
+6. **Keep or revert.** If the score is worse beyond noise, the change is reverted. Either way, the ledger records what happened.
+
+## 6. Where things run
+
+- **This chat (Claude in the project)** is for thinking: specs, design and review.
+- **The repo is the handoff.** Specs, role cards, code and results all live in git.
+- **Claude Code on Anna's laptop** does the hands-on work: pulling, running agents, building the engineer's container. Anna doesn't copy commands from chat.
+- **The engineer runs in a Docker container.** It is the first agent that writes code, so it gets the container the earlier agents didn't need. It mounts a clone of the repo on a branch, has no `.env`, no `.mcp.json` and no cloud credentials, and its network is limited to the hosts it needs. The site it changes runs in the sandbox, so no change reaches visitors unless the release manager ships it.
+
+## 7. What a run reports
+
+The same shape every time, so runs can be compared:
+- the starting commit and the ending branch;
+- the score after each chance, with the noise level;
+- spend per role and per chance;
+- the channel and the ledger;
+- what the team tried, kept and reverted, and why.
+
+## 8. What we will vary across runs
+
+- which evals the scorer uses, and their weights;
+- creative freedom: copy only, then layout, then anything;
+- N (chances) and M (budget);
+- the model and effort per role (Haiku by default; does a stronger PM or engineer change the outcome?);
+- which roles exist (with or without the researcher, for example).
+
+## 9. Open questions for Anna
+
+1. Is section 1 your question, in your words? Anything missing?
+2. How much of the scorer's output does the team see (section 3)?
+3. Release manager: in the first runs, or previews only?
+4. Starting values for N and M? Suggestion: N = 3 chances, M = $2.
+5. Should the PM be allowed to stop a run early?
+6. The charter calls the prioritiser a "manager analyst". Rename it to product manager / team lead there too?
+
+## 10. For Claude Code on Anna's laptop
+
+**Do nothing below until Anna has approved this spec** (she will say so, and merge it).
+
+Then, in order, checking with Anna at each step:
+1. `git pull` on `main`. `conda activate reflection`. Install with `python -m pip install -r requirements-agents.txt`.
+2. Write role cards (charter principle 7) for the researcher, PM, engineer and scorer, in `agents/roles/`, for Anna to review.
+3. Build the team channel and the PM. Run one chance by hand with the existing visitor and analyst, without an engineer, to test the loop.
+4. Build the scorer's deterministic part: the accessibility scripts.
+5. Build the engineer's container. Explain it to Anna as you go: the Dockerfile, mounts, network and what it can't reach.
+6. One full run at N = 1, then compare runs.
