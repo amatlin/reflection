@@ -44,8 +44,11 @@ Real, live behavioral data is hard to find outside of a job. Public datasets are
 - Gift shop with Stripe Checkout (pay-what-you-wish donation) — homepage strip only
 - Deployed to Cloud Run
 
-6. Simulated traffic — AI agents
-- 10-20 agents with distinct personas that browse the site via headless browsers
+6. Simulated traffic — AI agents (phase 1 specified in [specs/agents-phase-1-curious-student.md](specs/agents-phase-1-curious-student.md))
+- Phase 1: one "curious student" agent (Claude decides, Playwright clicks), run locally and then in a hardened Docker container, with agent traffic labelled in the event schema (open decision)
+- Phase 2: a data analyst agent that studies how the student behaved, from the warehouse
+- Phase 3: a shopper persona, after a simulated checkout exists (start of the fake business)
+- Longer term: 10-20 agents with distinct personas that browse the site via headless browsers
 - Agents navigate the walkthrough at different speeds, click different chips, leave questionnaire responses
 - Hybrid approach: Playwright handles browser mechanics, Claude decides what to do at each step
 - Generates realistic traffic patterns and meaningful text data for the UMAP visualization

@@ -24,10 +24,11 @@ Open work items for Reflection. The [lab notebook](LAB_NOTEBOOK.md) tracks what'
 
 ## Simulated traffic — AI agents
 
-- Design 10-20 agent personas
-- Build hybrid agent system (Playwright + Claude for decisions)
+- Implement phase 1 per specs/agents-phase-1-curious-student.md (curious student agent, Docker run, agent labelling)
+- Decide whether agent labelling (spec Part C) ships in phase 1 (recommended)
+- Specify phase 2 (data analyst agent) and phase 3 (shopper + simulated checkout)
+- Real egress control for the agent container (proxy on an internal Docker network)
 - Schedule agents to run daily with staggered timing
-- Decide whether to tag agent traffic or leave it unlabeled
 
 ## Mobile
 
