@@ -85,7 +85,7 @@ TOOLS = [
     ),
     _tool(
         "write_finding",
-        "Record one finding: what you now understand about the product and its visitors, the "
+        "Record one finding: what you now understand about the website and its visitors, the "
         "evidence for it, and the opportunity it opens. Write it only once a query result supports it.",
         {
             "title": {"type": "string", "description": "A short headline."},
