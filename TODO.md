@@ -17,7 +17,6 @@ Open work items for Reflection. The [lab notebook](LAB_NOTEBOOK.md) tracks what'
 ## Reframing (2026-10-06)
 
 - Replace Narcissus image with something new (slot exists in walkthrough step 1)
-- Rewrite copy/ working files to match new educational tone
 - Pick better / more interesting insight questions for the analytics strip
 - Update architecture.md to remove art references
 - Consider replacing hex visitor IDs with generated names
@@ -49,3 +48,10 @@ Pipeline scaffolding is in place (embed_and_fit.py, /api/umap/coordinates endpoi
 - Frontend: D3 or Plotly scatter plot in the modeling strip (after 50 responses)
 - Wire embed_and_fit.py to daily cron alongside dbt
 - Content moderation strategy before showing user-submitted text
+
+## Ideas carried over from plan.md (archived 2026-12-16)
+
+- Public gallery of analyses on Reflection's BigQuery data, linked from the walkthrough (was milestone 7, "Sandbox"; renamed to avoid clashing with the agent sandbox)
+- Blog post: write-up on the site at `/blog`, cross-posted
+- UMAP map of embedded thoughts (pipeline scaffolded, waits for 50+ responses)
+- Community submissions to the gallery
