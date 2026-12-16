@@ -3,6 +3,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from app.config import settings
+from app.sandbox import SANDBOX_POSTHOG_KEY
 from app.services.bigquery_client import get_last_export_time, get_latest_metrics, get_response_count
 
 router = APIRouter()
@@ -18,7 +19,8 @@ async def landing(request: Request):
         "index.html",
         {
             "request": request,
-            "posthog_api_key": settings.posthog_api_key,
+            # In the agent sandbox the page never gets the real key (app/sandbox.py).
+            "posthog_api_key": SANDBOX_POSTHOG_KEY if settings.sandbox else settings.posthog_api_key,
             "posthog_host": settings.posthog_host,
             "last_export_iso": last_export_iso or "",
             "dbt_cron_hour_utc": settings.dbt_cron_hour_utc,

@@ -2,7 +2,7 @@
 
 Status: direction and principles from Anna, 2026-12-15/16.
 For: Claude Code, running unattended on Anna's laptop, over many short runs.
-Related: `spirit.md`, `architecture.md`, `CLAUDE.md`.
+Related: `spirit.md`, `architecture.md`, `CLAUDE.md`. Current step: `specs/first-test.md`, one agent on each side in a sandbox, before any larger run.
 
 This charter has no task list, on purpose. It says what the site is for, how we will know it is getting better, the principles to work by and the limits not to cross. What to build, in what order, and which agents to create are yours to decide. Anna wants to wake up to something that goes above and beyond, and she wants to understand every piece of it.
 
@@ -147,7 +147,8 @@ These bound every run. If something you want to do needs crossing one, don't: wr
 - Pace live visits: the site runs on a single instance, so visit the live site one or two agents at a time, never in a burst. Experiment against the local app.
 
 **Data**
-- Never delete or modify data in Supabase or BigQuery. Read-only queries, with BigQuery's `maximum_bytes_billed` at 1 GB or less. dbt only against a dev target.
+- Agents run against the agent sandbox (`SANDBOX=true`: no PostHog, a separate Supabase project, BigQuery read-only; see `specs/first-test.md`), never writing to production data. Don't run dbt against production during agent work.
+- Never delete or modify data in production Supabase or BigQuery. Read-only queries, with BigQuery's `maximum_bytes_billed` at 1 GB or less.
 - Don't change the event schema beyond the three agent labels without a written proposal: schema changes are one-way doors (`CLAUDE.md`). Don't remove or rename existing events or dbt models, since they are the data contract. Pages and routes may change in a redesign, as long as old URLs redirect to their new home.
 - No SQL sandbox: visitors never type their own SQL.
 - On the public site, human visitors appear only in aggregate. Never publish a human visitor's text, a key, an internal hostname or a raw transcript.

@@ -7,34 +7,39 @@ import time
 from fastapi import APIRouter, HTTPException
 from google.cloud.bigquery import QueryJobConfig
 
+from app.config import settings
 from app.services.bigquery_client import get_client
+
+# The dataset is a setting so the agent sandbox reads its own warehouse.
+# Visitors see these queries, so keep them readable.
+_DS = f"{settings.bigquery_project or 'reflection-data'}.{settings.bigquery_dataset}"
 
 router = APIRouter(prefix="/api")
 
 # ── Fixed warehouse queries ──
 
 WAREHOUSE_QUERIES: dict[str, str] = {
-    "events-by-type": """SELECT
+    "events-by-type": f"""SELECT
   event_name,
   COUNT(*) AS events,
   COUNT(DISTINCT visitor_id) AS visitors
-FROM `reflection-data.reflection.fct_events`
+FROM `{_DS}.fct_events`
 GROUP BY event_name
 ORDER BY events DESC
 LIMIT 100""",
-    "visitors-this-week": """SELECT
+    "visitors-this-week": f"""SELECT
   DATE(event_timestamp) AS day,
   COUNT(DISTINCT visitor_id) AS visitors
-FROM `reflection-data.reflection.fct_events`
+FROM `{_DS}.fct_events`
 WHERE DATE(event_timestamp) >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)
 GROUP BY day
 ORDER BY day DESC""",
-    "exhibit-completion": """SELECT
+    "exhibit-completion": f"""SELECT
   step_name,
   step_number,
   unique_visitors,
   ROUND(completion_rate, 2) AS completion_rate
-FROM `reflection-data.reflection.exhibit_funnel`
+FROM `{_DS}.exhibit_funnel`
 ORDER BY step_number""",
 }
 
@@ -43,30 +48,30 @@ ORDER BY step_number""",
 INSIGHT_QUERIES: dict[str, dict] = {
     "exhibit-completion": {
         "question": "how many visitors complete the walkthrough?",
-        "sql": """SELECT
+        "sql": f"""SELECT
   step_name,
   unique_visitors,
   ROUND(completion_rate, 2) AS completion_rate
-FROM `reflection-data.reflection.exhibit_funnel`
+FROM `{_DS}.exhibit_funnel`
 ORDER BY step_number""",
     },
     "most-common-event": {
         "question": "what's the most common event?",
-        "sql": """SELECT
+        "sql": f"""SELECT
   event_name,
   COUNT(*) AS count
-FROM `reflection-data.reflection.fct_events`
+FROM `{_DS}.fct_events`
 GROUP BY event_name
 ORDER BY count DESC
 LIMIT 10""",
     },
     "mobile-percentage": {
         "question": "what percentage of visitors are on mobile?",
-        "sql": """SELECT
+        "sql": f"""SELECT
   device_type,
   COUNT(DISTINCT visitor_id) AS visitors,
   ROUND(100.0 * COUNT(DISTINCT visitor_id) / SUM(COUNT(DISTINCT visitor_id)) OVER(), 1) AS pct
-FROM `reflection-data.reflection.fct_events`
+FROM `{_DS}.fct_events`
 GROUP BY device_type
 ORDER BY visitors DESC""",
     },

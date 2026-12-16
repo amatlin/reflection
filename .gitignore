@@ -14,3 +14,4 @@ pipeline/dbt/target/
 pipeline/dbt/logs/
 pipeline/dbt/.user.yml
 *-bq-key.json
+.env.agents
