@@ -44,16 +44,12 @@ Real, live behavioral data is hard to find outside of a job. Public datasets are
 - Gift shop with Stripe Checkout (pay-what-you-wish donation) — homepage strip only
 - Deployed to Cloud Run
 
-6. Agents on both sides of the site (charter: [specs/reflection-agents.md](specs/reflection-agents.md))
-- Purpose the site improves toward: a ladder from novice to analyst. Rung A: a visitor with no data background can explain how one click becomes a number on a dashboard. Rung B: they understand what data analysis really is, in George Box's sense (every event, model and metric is a useful simplification; analysis is a loop of question, data, better question). Queries are mechanics in the middle (A+). Optimise the floor (reach A) first, then the climb
-- User agents: personas that visit in a real browser (Claude decides, Playwright clicks), labelled in the event schema with is_agent, agent_persona and agent_run_id
-- Researcher agents: study transcripts and the warehouse, rank findings, propose evidenced site changes
-- Release manager agent: deploys to Cloud Run with a no-traffic smoke test first, rolls back on failure, keeps a deploy log
-- The loop: users visit, researchers learn, the site changes, users visit again
-- Every agent leaves an artifact; findings, visits and a traceable ledger of improvements (behaviour → finding → change → deploy → result) are shown on a public `/lab` page
-- A growing cast of roles (analysts writing opportunity analyses, a manager analyst who prioritises, reviewer, experiment designer, improver, curator, auditor, more personas), each with a role card
-- Evals: educational success (a panel of evaluator agents with varying data experience), ledger quality (well scoped, clearly explained changes), website accessibility (easy to enter and navigate, visually clean, all links and paths work; a release gate)
-- Runs locally and in a hardened Docker container, with a walkthrough doc
+6. Agents on both sides of the site (charter: [specs/reflection-agents.md](specs/reflection-agents.md), principles only, no task list)
+- Purpose: a ladder from novice (rung A, explain how one click becomes a number on a dashboard) to understanding what data analysis really is (rung B, in George Box's sense). Floor first, then the climb
+- Users and analysts: user agents visit in a real browser, labelled in the event schema; analysts study behaviour, write opportunity analyses, and a manager analyst prioritises
+- Evals: educational success, ledger quality, website accessibility
+- Every agent leaves an artifact; a traceable ledger of improvements; the work is visible on the site
+- Safe overnight deploys with verification and rollback; hard limits on spend, data, schema and merging
 - Later: a shopper persona once a simulated checkout exists; scheduled runs
 
 7. Sandbox

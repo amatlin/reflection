@@ -24,7 +24,7 @@ Open work items for Reflection. The [lab notebook](LAB_NOTEBOOK.md) tracks what'
 
 ## Simulated traffic — AI agents
 
-- Overnight build per specs/reflection-agents.md (milestones M0 to M4, then the loop)
+- Overnight agent runs per specs/reflection-agents.md (principles and hard limits; the agents choose the work)
 - Fix exhibit_funnel step mapping: exhibit.js sends "hello" and "event-stream", which the mart does not map
 - Decide whether headline marts should exclude agent traffic
 - Real egress control for the agent container (proxy on an internal Docker network)
