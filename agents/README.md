@@ -36,6 +36,32 @@ Each visit writes a folder `agents/runs/<run_id>/` with:
 `agents/runs/ledger.csv` keeps one line per visit, and `run.py` refuses to start a
 visit that could take total spend past the $10 cap.
 
+## Run the data analyst
+
+The analyst studies the visits from data, the way a product analyst would: it
+queries a warehouse with SQL and writes findings, each backed by the query that
+supports it.
+
+```
+# 1. Build the simulated warehouse (a local DuckDB file) from the sandbox
+#    Supabase events and the visit folders in agents/runs/.
+python -m agents.warehouse
+
+# 2. Run the analyst. Same key, ledger and $10 cap as the visitors.
+python -m agents.analyze
+```
+
+`agents/warehouse.duckdb` has three tables: `raw_events` (what the site
+recorded, tagged with `agent_run_id`), `agent_steps` (each tool call a visitor
+made, with its thought) and `visits` (one row per visit). It is rebuilt from
+scratch each time and not committed. The analyst opens it read-only, with no
+access to files or the network, and runs one SELECT at a time.
+
+Each analysis writes `agents/analyses/<id>/`: `transcript.jsonl`,
+`findings.jsonl` (one row per finding: claim, evidence query and result, visits,
+ladder rung, evals, confidence), `report.md` and `summary.json`. Its
+instructions are `agents/roles/data_analyst.md`.
+
 ## How it works
 
 An agent is three things: a model, tools, and a loop.
