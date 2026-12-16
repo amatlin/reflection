@@ -81,7 +81,7 @@ How you build them is up to you. Every eval follows these rules:
 2. **The loop is the product.** A rough loop that runs end to end beats a polished piece with nothing around it.
 3. **Evidence before change.** Every change states a hypothesis, the evals or metrics it should move, the evidence behind it, and the result of testing it before and after.
 4. **Creative license.** The agents may redo the website as far as the evals call for, not only adjust what exists. That includes its structure, the walkthrough, the copy and the visual design. New content, new steps and new interactive moments are all in scope when the evidence points there. What makes this safe is the evals, restorability (section 5) and the hard limits, not caution about scope. Keep each pull request reviewable by splitting big changes, not by shrinking the idea.
-5. **Spirit first.** Site copy and design fit `spirit.md`: warm, matter-of-fact, no hype. A redesign can change everything about how the site looks and reads, but not its character. If the evidence says `spirit.md` itself should change, propose that to Anna rather than doing it.
+5. **Spirit first.** In Anna's words, the website should be **interactive and engaging, and authoritative without being too serious.** Visitors learn by doing things, not only by reading; the facts are right and stated with confidence; and there is room for warmth and play, as long as it serves understanding rather than cleverness for its own sake. Site copy and design also fit `spirit.md`: warm, matter-of-fact, no hype. A redesign can change everything about how the site looks and reads, but not its character. If the evidence says `spirit.md` itself should change, propose that to Anna rather than doing it.
 
 **The agents**
 
