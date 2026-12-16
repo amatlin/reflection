@@ -169,6 +169,36 @@ half of the research question.
 - the model and effort per role (Haiku by default; does a stronger PM or engineer change the outcome?);
 - which roles exist (with or without the researcher, for example).
 
+## 8b. Baselines: is the team worth it?
+
+*From the call, 2026-12-16, for Anna to confirm.* Anna: "the comparison here ... is to have a team
+of agents against [Claude Fable 5.2], a really good model. And see what the results are with the
+evals or just with the human eye."
+
+Three conditions, each starting from the same site, with the same spirit, evals and budget:
+
+1. **One shot.** The best single model (Claude Fable 5.2 today) improves the site in one go: no
+   iteration, no visitor feedback.
+2. **Solo with feedback.** The same model alone, iterating with the same rounds of visitor feedback
+   the team gets.
+3. **The team.** The full team, iterating with feedback.
+
+Judged by the outside scorer and by Anna's own eye, ideally side by side without knowing which site
+came from which condition. If (1) matches (3), the team isn't earning its cost yet.
+
+## 8c. Open ideas from the call (not decisions)
+
+- **Keeping metrics comparable while the site changes.** Quizzes mean little for model visitors
+  ("a Haiku model will know all of these things"). Candidates: site-specific tasks that only this
+  site can answer, an end-of-visit survey or rating, and side-by-side comparisons of old and new
+  versions instead of absolute scores.
+- **A measurable goal beyond education.** The site could offer a (fake) course or membership in a
+  community of learners, with enrolment as the metric: a mock payment step where visitors may drop
+  off, and no real Stripe or Shopify. Variants: a deliberately buried link to a paid community, or
+  a free community with part of the content.
+- **Incentives follow the evals.** Watching how the team's behaviour changes with the metrics it is
+  given is itself a result.
+
 ## 9. Open questions for Anna
 
 1. Is section 1 your question, in your words? Anything missing?
