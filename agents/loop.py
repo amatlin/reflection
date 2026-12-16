@@ -72,7 +72,7 @@ def run_visit(
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # The agents' own key, kept separate from any other Claude key on the machine.
-    client = client or anthropic.Anthropic(api_key=os.environ["REFLECTION_AGENT_API_KEY"])
+    client = client or anthropic.Anthropic(api_key=os.environ["REFLECTION_AGENT_API_KEY"].strip())
     system = SYSTEM_PROMPT.format(persona=persona_text)
     messages: list[dict] = [
         {"role": "user", "content": f"You have just opened {base_url} in your browser. Begin."}
