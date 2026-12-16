@@ -6,6 +6,7 @@ import logging
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 
 from app.models.events import EventIn, EventOut
+from app.routes.join import PLANS
 from app.services.supabase_client import insert_event, recent_events
 
 logger = logging.getLogger(__name__)
@@ -57,6 +58,19 @@ async def receive_event(event: EventIn):
             raise HTTPException(status_code=422, detail="item_name is required")
         if not isinstance(price, (int, float)) or price <= 0:
             raise HTTPException(status_code=422, detail="price must be a positive number")
+
+    # Validate the Reflection Lab funnel (app/routes/join.py)
+    if event.event_type in ("plan_selected", "checkout_viewed", "enrolled"):
+        props = event.raw_properties
+        plan = props.get("plan")
+        if plan not in PLANS:
+            raise HTTPException(status_code=422, detail="plan must be one of " + ", ".join(PLANS))
+        if props.get("price") != PLANS[plan]["price"]:
+            raise HTTPException(status_code=422, detail="price must match the plan")
+    if event.event_type in ("join_cta_viewed", "join_cta_clicked"):
+        location = event.raw_properties.get("location")
+        if not location or not isinstance(location, str):
+            raise HTTPException(status_code=422, detail="location is required")
 
     saved = insert_event(event)
     await _broadcast(saved)

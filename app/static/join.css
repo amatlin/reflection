@@ -1,0 +1,35 @@
+/* The Reflection Lab pages (/join). Scrolls normally, unlike the split homepage. */
+body.join-page { height: auto; min-height: 100vh; overflow: auto; }
+
+.join { max-width: 760px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+.join h1 { font-family: 'Lora', Georgia, serif; font-style: italic; font-weight: 400; font-size: 2.2rem; margin: 1rem 0 0.75rem; }
+.join-back, .join-secondary { color: var(--text-secondary); text-decoration: none; font-size: 0.9rem; }
+.join-back:hover, .join-secondary:hover { color: var(--accent); }
+.join-lede { color: var(--text-secondary); line-height: 1.6; margin-bottom: 1.5rem; max-width: 60ch; }
+.join-lede code { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; background: var(--accent-faint); padding: 0 0.25em; border-radius: 3px; }
+
+.demo-note {
+  margin-top: 1rem; padding: 0.6rem 0.9rem; font-size: 0.85rem; line-height: 1.5;
+  color: var(--text-secondary); background: var(--surface); border: 1px dashed var(--border); border-radius: 8px;
+}
+
+.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.plan {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem;
+}
+.plan-paid { border-color: var(--accent-light); box-shadow: 0 0 0 3px var(--accent-faint); }
+.plan h2 { font-size: 1.1rem; font-weight: 500; }
+.plan-price { font-family: 'JetBrains Mono', monospace; color: var(--accent); }
+.plan-pitch { color: var(--text-secondary); font-size: 0.95rem; }
+.plan ul { padding-left: 1.1rem; color: var(--text-primary); font-size: 0.9rem; line-height: 1.6; flex: 1; }
+.plan .btn { text-align: center; text-decoration: none; margin-top: 0.5rem; }
+.checkout-summary { margin-bottom: 1.25rem; }
+.checkout-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.checkout-actions .btn { text-decoration: none; }
+.join-page > main > .btn { text-decoration: none; display: inline-block; }
+
+@media (max-width: 640px) {
+  .plans { grid-template-columns: 1fr; }
+  .join h1 { font-size: 1.8rem; }
+}

@@ -10,6 +10,15 @@ router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
 
 
+def tracking_context() -> dict:
+    """What the shared tracking snippet (_tracking.html) needs."""
+    return {
+        # In the agent sandbox the page never gets the real key (app/sandbox.py).
+        "posthog_api_key": SANDBOX_POSTHOG_KEY if settings.sandbox else settings.posthog_api_key,
+        "posthog_host": settings.posthog_host,
+    }
+
+
 @router.get("/", response_class=HTMLResponse)
 async def landing(request: Request):
     last_export_iso = get_last_export_time()
@@ -19,9 +28,7 @@ async def landing(request: Request):
         "index.html",
         {
             "request": request,
-            # In the agent sandbox the page never gets the real key (app/sandbox.py).
-            "posthog_api_key": SANDBOX_POSTHOG_KEY if settings.sandbox else settings.posthog_api_key,
-            "posthog_host": settings.posthog_host,
+            **tracking_context(),
             "last_export_iso": last_export_iso or "",
             "dbt_cron_hour_utc": settings.dbt_cron_hour_utc,
             "metrics": metrics,
