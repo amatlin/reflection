@@ -40,6 +40,9 @@ def problems(settings, production_env: dict) -> list[str]:
         found.append("SUPABASE_URL is empty: point it at the sandbox Supabase project")
     elif url == (production_env.get("SUPABASE_URL") or ""):
         found.append("SUPABASE_URL is the production project (same as in .env)")
+    if not settings.supabase_anon_key:
+        found.append("SUPABASE_ANON_KEY is empty: the site reads and writes events with it "
+                     "(Supabase dashboard > Project Settings > API keys > anon public)")
     if settings.stripe_secret_key:
         found.append("STRIPE_SECRET_KEY is set; the sandbox has no shop")
     return found
