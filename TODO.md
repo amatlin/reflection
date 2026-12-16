@@ -24,7 +24,8 @@ Open work items for Reflection. The [lab notebook](LAB_NOTEBOOK.md) tracks what'
 
 ## Simulated traffic — AI agents
 
-- Overnight agent runs per specs/reflection-agents.md (principles and hard limits; the agents choose the work)
+- First test per specs/first-test.md: one user agent and one analyst agent in an agent sandbox, cost measured
+- Then size the larger experiment (evals x orchestrator freedom x N rollbacks x M resources) from the test's numbers
 - Fix exhibit_funnel step mapping: exhibit.js sends "hello" and "event-stream", which the mart does not map
 - Decide whether headline marts should exclude agent traffic
 - Real egress control for the agent container (proxy on an internal Docker network)
