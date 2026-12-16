@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% if stage == "plans" %}Join the Reflection Lab{% elif stage == "checkout" %}Checkout · Reflection Lab{% else %}Welcome to the Lab{% endif %}</title>
+  <link rel="stylesheet" href="/static/style.css?v=21" />
+  <link rel="stylesheet" href="/static/join.css?v=1" />
+</head>
+<body class="join-page">
+  <main class="join">
+    <a class="join-back" href="/">← reflection</a>
+
+    <p class="demo-note" role="note">
+      This is a demo. The Lab is part of how this site studies itself: nothing is charged,
+      no card is asked for, and nothing about you is stored beyond the usual events.
+    </p>
+
+    {% if stage == "plans" %}
+    <h1>the reflection lab</h1>
+    <p class="join-lede">
+      You've seen how one click becomes a number. The Lab is for people who want to keep going:
+      a community of learners working with this site's live data.
+    </p>
+    <div class="plans">
+      {% for p in plans.values() %}
+      <section class="plan{% if p.price %} plan-paid{% endif %}" id="plan-{{ p.id }}">
+        <h2>{{ p.name }}</h2>
+        <p class="plan-price">{{ p.price_label }}</p>
+        <p class="plan-pitch">{{ p.pitch }}</p>
+        <ul>{% for item in p.includes %}<li>{{ item }}</li>{% endfor %}</ul>
+        <a class="btn{% if p.price %} btn-fire{% endif %} plan-choose" id="choose-{{ p.id }}"
+           href="/join/checkout?plan={{ p.id }}"
+           data-plan="{{ p.id }}" data-price="{{ p.price }}">
+          {% if p.price %}Become a member{% else %}Join free{% endif %}
+        </a>
+      </section>
+      {% endfor %}
+    </div>
+
+    {% elif stage == "checkout" %}
+    <h1>checkout</h1>
+    <section class="plan plan-paid checkout-summary">
+      <h2>{{ plan.name }}</h2>
+      <p class="plan-price">{{ plan.price_label }}</p>
+      <ul>{% for item in plan.includes %}<li>{{ item }}</li>{% endfor %}</ul>
+    </section>
+    <p class="join-lede">
+      On a real site, this is where you'd enter a card. Here, one click joins you, and nothing is charged.
+    </p>
+    <div class="checkout-actions">
+      <a class="btn btn-fire" id="confirm-join" href="/join/welcome?plan={{ plan.id }}">
+        Join for {{ plan.price_label }} (demo, nothing charged)
+      </a>
+      <a class="join-secondary" href="/join">← back to the plans</a>
+    </div>
+
+    {% else %}
+    <h1>welcome to the lab</h1>
+    <p class="join-lede">
+      You joined as <strong>{{ plan.name }}</strong>. This is a demo, so there's no forum to open yet,
+      but your joining is now an <code>enrolled</code> event in this site's data, on its way to the
+      warehouse like every other click.
+    </p>
+    <a class="btn" href="/">Back to reflection</a>
+    {% endif %}
+  </main>
+
+  {% include "_tracking.html" %}
+  <script>
+    (function() {
+      var stage = "{{ stage }}";
+      function capture(name, props) { if (window.posthog) window.posthog.capture(name, props || {}); }
+      if (stage === "plans") {
+        capture("join_page_viewed");
+        document.querySelectorAll(".plan-choose").forEach(function(a) {
+          a.addEventListener("click", function() {
+            capture("plan_selected", { plan: a.dataset.plan, price: Number(a.dataset.price) });
+          });
+        });
+      } else if (stage === "checkout") {
+        capture("checkout_viewed", { plan: "{{ plan.id if plan else '' }}", price: {{ plan.price if plan else 0 }} });
+      } else if (stage === "welcome") {
+        // Once per visit and plan, so a refresh doesn't count twice.
+        var key = "reflection_enrolled_{{ plan.id if plan else '' }}";
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, "1");
+          capture("enrolled", { plan: "{{ plan.id if plan else '' }}", price: {{ plan.price if plan else 0 }} });
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

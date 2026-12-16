@@ -10,6 +10,8 @@ You visit it, you interact with it, and those interactions flow through a real d
 
 The homepage shows collapsible strips — a live event stream, a SQL warehouse, an analytics panel, a modeling visualization, and a gift shop. Click "Start the walkthrough" for a guided tour through the data pipeline step by step. Fire a real event in step 2 and watch it travel through the system. Run fixed SQL queries against BigQuery in step 3. Explore insight questions about the data in step 4. Leave a thought in step 5 — it gets embedded and projected onto a 2D map once enough responses exist.
 
+The end of the walkthrough has a quiet link to the **Reflection Lab** (`/join`), a demo membership with a free and a paid tier. Nothing is charged; it gives the site a measurable goal (enrolment) beside its educational one.
+
 The warehouse strip has 3 clickable query chips and a readonly SQL textarea that shows the actual query being run. The analytics strip shows server-rendered daily metrics and 3 insight chips with hardcoded SQL and Claude-generated summaries. All query and insight results are cached daily server-side.
 
 Pipeline countdowns show when the next BigQuery export and dbt refresh will run. The walkthrough generates `funnel_step` events on each navigation and `questionnaire_response` events on submit, enriching the analytics pipeline.

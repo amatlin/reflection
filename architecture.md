@@ -123,4 +123,14 @@ PostHog handles session IDs, visitor IDs, device metadata, and timestamps automa
 | `funnel_step` | `step` ("welcome", "stream", "warehouse", "analytics", "modeling") | Walkthrough navigation |
 | `questionnaire_response` | `response_text` (string, max 500 chars, validated server-side) | Walkthrough step 5 |
 | `checkout_started` | `item_id` (string), `item_name` (string), `price` (number, > 0) | Shop strip buy button |
+| `join_cta_viewed` | `location` (string, e.g. "walkthrough_end") | The Lab link comes into view |
+| `join_cta_clicked` | `location` (string) | The Lab link is clicked |
+| `join_page_viewed` | (none) | `/join`, the two tiers |
+| `plan_selected` | `plan` ("free", "member"), `price` (number, must match the plan) | Tier button on `/join` |
+| `checkout_viewed` | `plan`, `price` | `/join/checkout` (paid tier only) |
+| `enrolled` | `plan`, `price` | `/join/welcome`, once per visit and plan |
 | `purchase_complete` | `item_id` (string), `item_name` (string), `price` (number), `stripe_session_id` (string) | Stripe webhook |
+
+### The Reflection Lab (demo membership)
+
+`/join` offers a free and a paid tier of a demo community. It gives the site a measurable goal beside its educational one: enrolment rate, tier mix, drop-off at each step, and enrolment by how far a visitor got in the walkthrough. Nothing is charged, there is no card field and no Stripe, and every page says so. Its only entrance is a quiet link at the end of walkthrough step 5, a deliberately weak starting point for the agents to improve on. It is mounted in the agent sandbox too. See `app/routes/join.py`.

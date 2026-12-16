@@ -1563,3 +1563,8 @@ body.exhibit-mode .ask-sql-details summary {
 .checkout-toast-fade {
   opacity: 0;
 }
+
+/* The quiet link at the end of the walkthrough (index.html, step 5). */
+.join-cta { margin-top: 1.25rem; font-size: 0.82rem; color: var(--text-muted); }
+.join-cta a { color: var(--text-muted); }
+.join-cta a:hover { color: var(--accent); }
