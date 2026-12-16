@@ -24,8 +24,29 @@ Reflection is the first website. It is deliberately imperfect: "a toy for us to 
 refine the system of agents. The thing we are building is the **system**: a team, its tools, its
 rules and its scoring, that could be pointed at another website later.
 
-The experiment's knobs, from earlier the same day: *what does the website look like depending on
-the evals we set and the creative freedom we give the team, with N chances and M budget?*
+Her research question, later on the same call:
+
+> "Given some set of evaluations, and constraints, in the name of the number of users, the number
+> of team agents that we have, some kind of monetary budget ... how do we go from a website that is
+> suboptimal to a website that looks much better? Without any human involvement? And how many
+> trials do we need of refinement of evals to get there?"
+
+So there are **two loops**:
+
+- **The inner loop: a run.** The team improves the site against a fixed set of evals, within its
+  constraints (visitors, team agents, chances, dollars), **with no human involvement**. Nobody
+  approves a step during a run.
+- **The outer loop: refining the evals.** After a run, we look at what the team produced. If the
+  site "scored well" but isn't actually better, the evals were wrong, and we refine them and run
+  again. The second half of the question is **how many outer-loop trials it takes** before the evals
+  are good enough that a run, left alone, reliably produces a much better site.
+
+The outer loop is where the human is today: Anna reads the result and changes the evals. A later
+experiment could hand that to an agent too. **[Anna?]** Is that the right place for you, and only
+there?
+
+The constraints are the experiment's knobs: the evals, the number of visitors, the number and kind
+of team agents, the creative freedom, N chances and M dollars.
 
 ## 2. The setup, as a loop
 
@@ -106,7 +127,7 @@ material for the ledger. Findings already have this shape (PR 10).
 - **Claude Code on Anna's laptop** does the hands-on work: pulling, running agents, building the engineer's container. Anna doesn't copy commands from chat.
 - **The engineer runs in a Docker container.** It is the first agent that writes code, so it gets the container the earlier agents didn't need. It mounts a clone of the repo on a branch, has no `.env`, no `.mcp.json` and no cloud credentials, and its network is limited to the hosts it needs. The site it changes runs in the sandbox, so no change reaches visitors unless the release manager ships it.
 
-## 7. What a run reports
+## 7. What a run reports, and what the outer loop records
 
 The same shape every time, so runs can be compared:
 - the starting commit and the ending branch;
@@ -114,6 +135,11 @@ The same shape every time, so runs can be compared:
 - spend per role and per chance;
 - the channel and the ledger;
 - what the team tried, kept and reverted, and why.
+
+The outer loop keeps its own short record, `specs/evals-log.md`: for each trial, the eval version
+used, the run(s) it scored, Anna's verdict on the resulting site ("much better", "better on paper
+only", ...), and what changed in the evals for the next trial. Counting those trials is the second
+half of the research question.
 
 ## 8. What we will vary across runs
 
@@ -125,7 +151,7 @@ The same shape every time, so runs can be compared:
 
 ## 9. Open questions for Anna
 
-1. Is section 1 your question, in your words? Anything missing?
+1. Is section 1 your question, in your words? Anything missing? Is the outer loop (refining the evals) the only place a human is involved?
 2. How much of the scorer's output does the team see (section 3)?
 3. Release manager: in the first runs, or previews only?
 4. Starting values for N and M? Suggestion: N = 3 chances, M = $2.
@@ -135,6 +161,8 @@ The same shape every time, so runs can be compared:
 ## 10. For Claude Code on Anna's laptop
 
 **Do nothing below until Anna has approved this spec** (she will say so, and merge it).
+These are steps for *building* the system, so Anna approves them. Once it is built, a run itself
+needs no human (section 1).
 
 Then, in order, checking with Anna at each step:
 1. `git pull` on `main`. `conda activate reflection`. Install with `python -m pip install -r requirements-agents.txt`.
