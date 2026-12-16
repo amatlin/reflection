@@ -7,8 +7,8 @@ looking at what is on screen, clicking, typing, scrolling.
 Three safety rails live here, in code rather than in the prompt, because a
 prompt is a request and code is a rule:
 
-1. A host allowlist. The browser may load the site itself and PostHog's
-   script. Sending events to PostHog is blocked unless a run explicitly allows
+1. A host allowlist. The browser may load the site itself, its web fonts and
+   PostHog's script. Sending events to PostHog is blocked unless a run explicitly allows
    it. Every other request is blocked and recorded.
 2. The shop is off limits. Clicks inside the shop are refused.
 3. Every visit starts with a fresh browser context: no cookies or memory from
@@ -34,6 +34,8 @@ POSTHOG_SCRIPT_HOST = "us-assets.i.posthog.com"
 # PostHog's ingestion host, where events are sent to PostHog itself. Blocked
 # unless a run is meant to reach production analytics (send_to_posthog=True).
 POSTHOG_INGEST_HOST = "us.i.posthog.com"
+# The site's web fonts, so the agent sees the page as a person does.
+FONT_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com"}
 
 AGENT_USER_AGENT_SUFFIX = "ReflectionAgent/0.1"
 
@@ -168,7 +170,7 @@ class AgentBrowser:
 
     @property
     def allowed_hosts(self) -> set[str]:
-        hosts = {urlparse(self.base_url).hostname or "", POSTHOG_SCRIPT_HOST}
+        hosts = {urlparse(self.base_url).hostname or "", POSTHOG_SCRIPT_HOST, *FONT_HOSTS}
         if self.send_to_posthog:
             hosts.add(POSTHOG_INGEST_HOST)
         return hosts
