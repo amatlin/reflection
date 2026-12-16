@@ -12,8 +12,8 @@ limits for all agent work are in `specs/reflection-agents.md`.
 One-time setup, in the `reflection` conda env:
 
 ```bash
-pip install -r requirements-agents.txt
-playwright install chromium
+python -m pip install -r requirements-agents.txt
+python -m playwright install chromium
 cp .env.agents.example .env.agents   # then fill in the sandbox Supabase project
 ```
 
@@ -21,7 +21,7 @@ Each time, in two terminals:
 
 ```bash
 # 1. The site, in sandbox mode, on port 8001
-REFLECTION_ENV_FILE=.env.agents uvicorn app.main:app --port 8001
+REFLECTION_ENV_FILE=.env.agents python -m uvicorn app.main:app --port 8001
 
 # 2. One visitor. --headed opens the browser so you can watch it.
 export REFLECTION_AGENT_API_KEY=...        # the agents' own Claude key

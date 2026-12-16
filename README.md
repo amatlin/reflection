@@ -36,10 +36,10 @@ Events travel two paths:
 ```bash
 conda create -n reflection python=3.12
 conda activate reflection
-pip install -r requirements.txt
-pip install -r requirements-pipeline.txt  # for dbt (optional)
+python -m pip install -r requirements.txt
+python -m pip install -r requirements-pipeline.txt  # for dbt (optional)
 cp .env.example .env  # fill in your keys
-uvicorn app.main:app --reload --port 8000
+python -m uvicorn app.main:app --reload --port 8000
 ```
 
 ## Data pipeline

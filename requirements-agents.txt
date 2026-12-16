@@ -1,5 +1,5 @@
 # The agents (agents/). Install into the reflection conda env:
-#   pip install -r requirements-agents.txt && playwright install chromium
+#   python -m pip install -r requirements-agents.txt && python -m playwright install chromium
 anthropic>=2.21.0
 playwright>=1.49
 pytest>=8

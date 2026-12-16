@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings
 
 # Which settings file to load. Production and normal local work use .env.
 # The agent sandbox uses .env.agents: start the app with
-#   REFLECTION_ENV_FILE=.env.agents uvicorn app.main:app --port 8001
+#   REFLECTION_ENV_FILE=.env.agents python -m uvicorn app.main:app --port 8001
 ENV_FILE = os.environ.get("REFLECTION_ENV_FILE", ".env")
 
 
