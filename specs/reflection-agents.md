@@ -1,7 +1,7 @@
 # Reflection agents: a charter
 
 Status: direction and principles from Anna, 2026-12-15/16.
-For: Claude Code, running unattended overnight on Anna's laptop, and every night after.
+For: Claude Code, running unattended on Anna's laptop, over many short runs.
 Related: `spirit.md`, `architecture.md`, `CLAUDE.md`.
 
 This charter has no task list, on purpose. It says what the site is for, how we will know it is getting better, the principles to work by and the limits not to cross. What to build, in what order, and which agents to create are yours to decide. Anna wants to wake up to something that goes above and beyond, and she wants to understand every piece of it.
@@ -103,35 +103,37 @@ How you build them is up to you. Every eval follows these rules:
 **The record**
 
 12. **Every agent leaves a trace.** Each role leaves a durable, human-readable artifact with a stable ID, kept in git and linked to the artifacts it came from. If you can't point at what an agent left behind, it didn't do anything.
-13. **A traceable ledger of improvements.** One append-only record where each change to the site can be followed back to the behaviour that motivated it, and forward through the decision, the change, the deploy and the measured result to a verdict. Reverts and failures are recorded as faithfully as wins. The ledger is the loop's memory across nights.
+13. **A traceable ledger of improvements.** One append-only record where each change to the site can be followed back to the behaviour that motivated it, and forward through the decision, the change, the deploy and the measured result to a verdict. Reverts and failures are recorded as faithfully as wins. The ledger is the loop's memory across runs.
 14. **The work is visible on the site.** Findings, the ledger, the cast and eval results show up on the site, in its own voice, clearly labelled as agents' work, with the honest caveat stated. The improvement loop is itself Box's loop in public; let visitors see it, wrong conjectures included.
-15. **Write it down.** Keep a lab notebook entry for the night and record judgement calls with their reasoning. Before you stop, open it with a summary for Anna:
+15. **Write it down.** Keep a lab notebook entry for each run and record judgement calls with their reasoning. Before you stop, open it with a summary for Anna:
     - what is live in production but not yet on `main`;
     - the pull requests, in the order to review them;
-    - spend against the cap;
+    - spend against the cap, broken down by role, and what one full eval cycle cost;
     - how the evals moved;
     - what the agents found and decided;
     - anything you were unsure about.
 
+16. **Each run is one of many.** Anna will do numerous short runs to flesh out the evals, so make runs cheap, repeatable and comparable. Spend where it buys signal: choose the model and effort for each role on purpose, and check whether a cheaper setup gives the same eval signal. Track spend as you go, and when the cap is near, stop cleanly with the record and the report complete rather than mid-step. Report results in the same shape every run, so one run can be set beside another.
+
 **Shipping**
 
-16. **Ship safely or not at all.** Deploys are allowed. Every deploy:
+17. **Ship safely or not at all.** Deploys are allowed. Every deploy:
     - ships one known commit;
     - is verified (smoke tests and the accessibility checks) before visitors get it;
     - is rolled back immediately if anything fails;
     - is logged with its commit, reason and result.
 
     A rollback is not a failure; a broken site left up is.
-17. **Small, reviewable pull requests,** each with a clear description. Never merge your own work.
+18. **Small, reviewable pull requests,** each with a clear description. Never merge your own work.
 
 ---
 
 ## 5. Hard limits
 
-These bound the night. If something you want to do needs crossing one, don't: write down what you would have done and why, and move on.
+These bound every run. If something you want to do needs crossing one, don't: write down what you would have done and why, and move on.
 
 **Money**
-- Total Claude API spend by agents: **at most $25 a night**, tracked from token usage and checked before every run. Every agent run has its own budget so nothing runs away. Anna can change the cap.
+- Total Claude API spend by agents: **at most $10 per run**, tracked from token usage and checked before every agent call. Every agent has its own budget within that, so nothing runs away. Anna can change the cap.
 - Never click a buy button, call the Stripe API or touch checkout code.
 
 **Restorability**
@@ -139,7 +141,7 @@ These bound the night. If something you want to do needs crossing one, don't: wr
 - Never do anything that would prevent returning to that point: no force pushes, no deleting or rewriting branches, tags or history, no deleting Cloud Run revisions. Data can't be rolled back, which is one more reason data stays read-only and agent events stay labelled.
 
 **Production**
-- Never push to `main` or merge. Production may run ahead of `main` overnight; say so clearly.
+- Never push to `main` or merge. Production may run ahead of `main` after a run; say so clearly.
 - Deploy only the site, and only from a clean checkout of a known commit. Change no Cloud Run settings, environment variables, secrets, domain, IAM, billing or other cloud resource.
 - Pace live visits: the site runs on a single instance, so visit the live site one or two agents at a time, never in a burst. Experiment against the local app.
 
@@ -155,11 +157,11 @@ These bound the night. If something you want to do needs crossing one, don't: wr
 
 ---
 
-## 6. Starting the night (for Anna)
+## 6. Starting a run (for Anna)
 
 1. Merge this pull request and `git pull` on `main`.
 2. In the repo, `conda activate reflection`, and check `.env` is present so the local app can reach Supabase and BigQuery.
 3. Start Docker Desktop, so the agents can run in containers if Claude Code chooses to.
 4. `export REFLECTION_AGENT_API_KEY=...` in the terminal you start Claude Code from.
 5. Check `gcloud` is logged in and pointed at the `reflection-data` project (`gcloud config list`), since deploys run from your laptop.
-6. Start Claude Code in a mode where it can run commands, create branches and push without asking each time, and tell it: "Read specs/reflection-agents.md. Work by its principles tonight, stay inside its hard limits, and be ambitious."
+6. Start Claude Code in a mode where it can run commands, create branches and push without asking each time, and tell it: "Read specs/reflection-agents.md. Work by its principles, stay inside its hard limits, and be ambitious."
