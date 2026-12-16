@@ -51,7 +51,8 @@ Real, live behavioral data is hard to find outside of a job. Public datasets are
 - Release manager agent: deploys to Cloud Run with a no-traffic smoke test first, rolls back on failure, keeps a deploy log
 - The loop: users visit, researchers learn, the site changes, users visit again
 - Every agent leaves an artifact; findings, visits and a traceable ledger of improvements (behaviour → finding → change → deploy → result) are shown on a public `/lab` page
-- A growing cast of roles (reviewer, experiment designer, improver, curator, auditor, more personas), each with a role card
+- A growing cast of roles (analysts writing opportunity analyses, a manager analyst who prioritises, reviewer, experiment designer, improver, curator, auditor, more personas), each with a role card
+- Evals: educational success (a panel of evaluator agents with varying data experience), ledger quality (well scoped, clearly explained changes), website accessibility (easy to enter and navigate, visually clean, all links and paths work; a release gate)
 - Runs locally and in a hardened Docker container, with a walkthrough doc
 - Later: a shopper persona once a simulated checkout exists; scheduled runs
 

@@ -1,6 +1,6 @@
 # Reflection agents: a charter for the overnight build
 
-Status: approved direction from Anna, 2026-12-15/16. Agent labelling is decided (yes). Overnight deploys are allowed, through the release manager (section 6). Every agent leaves an artifact, findings and a ledger of improvements show up on the site (section 4), and the cast of agents is meant to grow (section 5).
+Status: approved direction from Anna, 2026-12-15/16. Agent labelling is decided (yes). Overnight deploys are allowed, through the release manager (section 7). Every agent leaves an artifact, findings and a ledger of improvements show up on the site (section 4), the cast of agents is meant to grow (section 5), and section 6 defines how we evaluate all of it.
 Implementer: Claude Code, running unattended overnight on Anna's laptop.
 Related: `plan.md` milestone 6, `spirit.md`, `architecture.md`, `CLAUDE.md`.
 
@@ -113,6 +113,9 @@ Artifacts live in git, in a top-level `lab/` folder, so they are versioned, revi
 | --- | --- | --- | --- |
 | User agent | A visit: transcript, summary, screenshot. Raw files stay in the gitignored `agents/runs/`; a short public digest (persona, path through the site, where it got stuck, its closing thought) is committed | `V-<date>-<n>` | `lab/visits/` |
 | Researcher | A finding: claim, evidence (transcript quotes and query results, each with its source, agent or human), confidence, the metric it bears on | `F-<n>` | `lab/findings/` |
+| Researcher | An opportunity analysis: an idea for the site, who it helps (which rung, which persona), the findings behind it, expected impact, effort, confidence, risk | `O-<n>` | `lab/opportunities/` |
+| Manager analyst | A prioritisation: which opportunities to work on next and in what order, why, and what was deliberately not chosen | `P-<n>` | `lab/priorities/` |
+| Evaluators (section 6) | An eval run: suite, version, target (commit or revision), scores with justifications | `E-<n>` | `lab/evals/` |
 | Reviewer (section 5) | A review of a finding or experiment: holds up, weak, or wrong, and why | `R-<n>` | `lab/reviews/` |
 | Experiment / improver | A change: hypothesis, the finding(s) it acts on, the pull request, before-and-after results | `IMP-<n>` | `lab/ledger.jsonl` |
 | Release manager | A deploy or rollback | `D-<n>` | `deploys/LOG.md` (and a machine-readable `deploys/log.jsonl`) |
@@ -125,11 +128,12 @@ Write artifacts as plain Markdown with a small YAML front matter block (ID, date
 `lab/ledger.jsonl` is the traceable record of every attempt to improve the site, one entry per change, **append-only**: an entry is never edited or deleted; a later entry with the same `IMP` ID and a new `status` supersedes it, so the history of each change stays visible. Each entry links the whole chain:
 
 ```
-behaviour (V-…) → finding (F-…) → review (R-…) → change (IMP-…, PR, commit)
-  → deploy (D-…, revision) → measured result after → verdict
+behaviour (V-…) → finding (F-…) → opportunity (O-…) → priority (P-…)
+  → review (R-…) → change (IMP-…, PR, commit) → evals before (E-…)
+  → deploy (D-…, revision) → evals and measured result after (E-…) → verdict
 ```
 
-Fields at minimum: `id`, `timestamp`, `status` (proposed, testing, shipped, kept, reverted, abandoned), `finding_ids`, `review_ids`, `hypothesis`, `metric`, `before` (value, sample size, source), `after` (the same), `pr`, `commit`, `deploy_ids`, `verdict` and a one-paragraph `explanation` in plain words. Record failures and reverts as faithfully as successes: a ledger that only shows wins teaches nothing.
+Fields at minimum: `id`, `timestamp`, `status` (proposed, testing, shipped, kept, reverted, abandoned), `finding_ids`, `opportunity_id`, `priority_id`, `review_ids`, `eval_ids`, `hypothesis`, `metric`, `before` (value, sample size, source), `after` (the same), `pr`, `commit`, `deploy_ids`, `verdict` and a one-paragraph `explanation` in plain words. Record failures and reverts as faithfully as successes: a ledger that only shows wins teaches nothing.
 
 Write a small checker (`python -m agents.ledger check`, also run as a test) that confirms every ID cited exists, every shipped change has a deploy entry, and every kept change has an after measurement. The ledger should be the first thing the researcher reads at the start of a run, so the loop has memory across nights.
 
@@ -138,6 +142,8 @@ Write a small checker (`python -m agents.ledger check`, also run as a test) that
 Anna wants this work to be visible. Add a public page, for example `/lab`, that renders the `lab/` folder and the deploy log in the site's own voice:
 
 - **What the agents found:** findings, newest first, each with its evidence and whether a reviewer agreed.
+- **What they think is worth doing:** open opportunity analyses and the manager analyst's current priorities, with its reasons.
+- **How we know:** the latest eval scores (section 6) and how they have moved over time.
 - **What changed because of it:** the improvement ledger as a timeline, each entry showing the chain from behaviour to result, including the reverts.
 - **Who visited:** a short gallery of agent visits by persona, with where each one got stuck.
 - **The cast:** the roster of agent roles (section 5), each with one line on its job and what it can touch.
@@ -175,6 +181,8 @@ Each role gets a file `agents/roles/<role>.md` before it gets code, so Anna can 
 These are suggestions, not orders. Build the ones that earn their place; add your own.
 
 - **More visitors, up and down the ladder.** A true novice, an aspiring analyst, a sceptic who doubts every claim, someone in a hurry on a phone (375×812), an expert who skims, someone who reads English as a second language, a visitor who arrives via a deep link instead of the home page. Differences that matter for teaching, not costume changes.
+- **Analysts writing opportunity analyses.** Beyond reporting findings, researchers write opportunity analyses: "here is a chance to move visitors up the ladder, here is the evidence, here is roughly what it would take". Several analysts with different lenses can work in parallel, for example one on the floor (novices dropping before A), one on the climb toward B, one on accessibility and mobile.
+- **A manager analyst.** Decides what gets worked on. It reads the open opportunities, the ledger (what was already tried and what happened), the latest evals and the remaining budget, and writes a prioritisation: a ranked list with the reasoning (impact on the floor first, then the climb; confidence; effort; risk), what it chose not to do and why, and which opportunity goes to the experiment designer next. It does not write opportunities itself, so it can judge them fairly. Anna can overrule it in the morning, and its reasoning is public on the lab page.
 - **A reviewer (the sceptic on the research side).** Reads a finding cold, without the researcher's reasoning, and tries to knock it down: is the evidence real, is the sample big enough, is this an agent artefact a human would never hit? No finding drives a change until a review says it holds. This is the most important new role; build it early.
 - **An experiment designer.** Turns a reviewed finding into a testable change: the hypothesis, the metric, how many visits before and after, and what result would count as a failure. Writes the plan into the ledger as `proposed` before anything is built.
 - **An improver.** Implements the change on a branch, in small diffs, citing the finding. It never deploys; it hands over to the release manager.
@@ -184,7 +192,7 @@ These are suggestions, not orders. Build the ones that earn their place; add you
 
 ### New roles stay inside the fence
 
-A new role never gets more access than section 6 allows, and no new role can deploy except through the release manager. If a role you want would need more, write the role card anyway, mark it "needs Anna", and move on.
+A new role never gets more access than section 7 allows, and no new role can deploy except through the release manager. If a role you want would need more, write the role card anyway, mark it "needs Anna", and move on.
 
 ### Your own subagents while building
 
@@ -192,7 +200,53 @@ Separately from the agents in the product, use Claude Code's own subagents durin
 
 ---
 
-## 6. Guardrails for an unattended night
+## 6. Evals: how we know it's working
+
+What this charter really defines is an approach to evals. The loop can only improve the site if it can tell better from worse, so the evals are as much a product as the agents. Anna cares about three things, and they are the backbone of this section.
+
+### Principles for every eval
+
+- **Separate judges.** An evaluator never judges its own work or work it helped produce. Evaluators are their own roles with their own role cards and prompts, run in a fresh context, and do not see the reasoning or hypothesis behind a change, only the site or the artifact.
+- **Deterministic where possible.** If a script can check it (a link returns 200, two boxes overlap), use a script. Use a model only for judgement a script can't make.
+- **Measure the noise.** Model judges vary. Run each model-based eval at least three times on the same target and report the spread. A change counts as a real improvement only if it moves a score by more than that spread.
+- **Anchored and versioned.** Each eval lives in `evals/<suite>/` with its rubric, prompts and a version number. Each rubric has a few examples scored by hand as anchors; check the judge agrees with them before trusting it. Changing a rubric bumps the version, and scores from different versions are never compared directly.
+- **Evals share the budget.** Evaluator visits count against the $25 cap and the pacing rules for the live site (section 7). Prefer the local app for before-and-after runs. Measure what one full eval cycle costs and put it in the morning report, so Anna can set the budget for future nights.
+- **Results are artifacts.** Each run is an `E-<n>` artifact (section 4), cited in the ledger and shown on the lab page. One command runs a suite: `python -m evals.run --suite education|ledger|site --base-url URL`.
+
+### Eval 1. Educational success
+
+*Does the site take people up the ladder (section 2)?*
+
+- **Who runs it:** a panel of evaluator agents, separate from the user agents, with varying experience in data analysis: at least a true novice, someone with a little exposure (spreadsheets, a dashboard at work), a working analyst who writes SQL, and a seasoned statistician who thinks like Box.
+- **What they do:** each visits the site in a real browser (labelled `agent_persona=evaluator_<level>`), then: answers the rung checks for its level, scored against the rubrics; and rates the site from its own point of view against a rubric: is each rung explained clearly for someone like me, is the next rung inviting, is anything wrong or misleading (the experienced evaluators should catch technical errors), and does the site say honestly what its numbers leave out. Each score is 1 to 5 with a justification quoting the page.
+- **How it's read:** never as one average. Report per evaluator, floor first: a change that helps the statistician but lowers the novice's score is a regression (section 2).
+- **When it runs:** a baseline at the start of the night, before and after every experiment, and at the end of the night.
+
+### Eval 2. Ledger quality
+
+*Are the changes to the website well scoped and clearly explained?*
+
+- **Who runs it:** the ledger checker (deterministic: every cited ID exists, every shipped change has a deploy, every kept change has an after measurement) and a ledger judge (a model with a rubric).
+- **The rubric:** **scoped:** one idea, one pull request, a small diff that does what the entry says and nothing else; **clear:** a novice could read the explanation and understand what changed, why, and what happened; **evidenced:** the opportunity, findings and evals it cites actually support it; **honest:** the verdict matches the numbers, including null and negative results; **traceable:** the chain from behaviour to result is complete.
+- **When it runs:** on every new or updated ledger entry, before it appears on the lab page. An entry that fails goes back to its author with the judge's notes.
+
+### Eval 3. Website accessibility
+
+*Is the site easy to enter, clean to look at, and working everywhere?* Run on desktop and at 375×812, mostly deterministic Playwright checks.
+
+- **User-friendly (accessible, easy to enter and navigate):** an automated accessibility scan of every page (axe-core run through Playwright) with no serious or critical violations; every interactive element reachable and usable with the keyboard alone, with a visible focus; text contrast and alt text; and a novice evaluator agent who must find its way into the walkthrough from the home page, and from a deep link, within a few steps.
+- **Visually clean (no overlapping boxes, all buttons visible and clickable):** for every visible interactive element, check it lies inside the viewport when scrolled to, is not covered by another element (the element at its centre point is itself), and is at least 44×44 pixels on mobile. Check that content boxes do not overlap unexpectedly and that there is no horizontal scrolling at 375 pixels wide. Save full-page screenshots at both sizes, and have a vision-capable evaluator review them for anything geometry misses.
+- **All links and paths work:** crawl every internal link and route from the home page and check each returns 200; click every button and chip and check it does something visible without a console error; check external links and report (but don't block on) failures; check that each walkthrough step can be reached forwards and backwards.
+- **Baseline first:** record today's violations at the start of the night, then gate on "no new problems" and pay down the old ones as opportunities.
+- **When it runs:** as a **release gate.** The release manager runs this suite against the no-traffic tagged revision before moving any traffic to it (M3). A new failure blocks the deploy, just like a failed smoke test.
+
+### Room to grow
+
+Add evals where they earn their place, each with a role card for its judge, a rubric, anchors and a noise estimate. Good candidates: page speed and weight, copy quality against `spirit.md`, whether agent-traffic labelling is complete, and whether evaluator agents behave like humans where we have human data to compare with.
+
+---
+
+## 7. Guardrails for an unattended night
 
 These are hard limits. If a milestone seems to need crossing one, stop that line of work, write down what you would have done and why, and move on to something else.
 
@@ -227,9 +281,9 @@ Anna has allowed overnight deploys to Cloud Run on these conditions:
 
 ---
 
-## 7. Milestones
+## 8. Milestones
 
-M0 to M6 are the firm ground. Do them in order, each as its own pull request. After that, use your judgement within the goal, principles and guardrails.
+M0 to M7 are the firm ground. Do them in order, each as its own pull request. After that, use your judgement within the goal, principles and guardrails.
 
 ### M0. Get your bearings (no pull request)
 
@@ -264,7 +318,7 @@ A hand-written agent: Claude decides, Playwright clicks.
 A third kind of agent, and the one that makes overnight deploys safe. Build it before M2's labelling change ships, since that is its first deploy.
 
 - **What it does:** given a branch or commit and a reason, it checks out a clean copy and deploys it as a new revision that receives **no traffic** yet (Cloud Run's `--no-traffic` with a revision tag, which gives the revision its own test URL). It smoke-tests that URL. Only if it passes does it move traffic to the new revision, then smoke-tests the live site again, and either keeps it or rolls back. It appends to `deploys/LOG.md` either way. Visitors never see a revision that failed its first smoke test.
-- **Smoke test:** the home page returns 200 and contains "Start the walkthrough"; one warehouse chip endpoint returns rows or a clean cached error; the event WebSocket connects; and one labelled agent visit fires an event that appears in the live stream with `is_agent: true`. Add checks as the site grows.
+- **Smoke test:** the home page returns 200 and contains "Start the walkthrough"; one warehouse chip endpoint returns rows or a clean cached error; the event WebSocket connects; and one labelled agent visit fires an event that appears in the live stream with `is_agent: true`. Add checks as the site grows. Before moving traffic, it also runs Eval 3 (website accessibility, section 6) against the tagged URL as a release gate, starting with a simple version (link crawl, axe scan, element visibility) and growing.
 - **Rollback:** `gcloud run services update-traffic` to route 100% back to the previous revision, then re-run the smoke test to confirm. Record both revisions in the log.
 - **How agentic it should be:** the deploy, smoke test and rollback should be deterministic code that always runs the same way. Use a model only where judgement helps, such as reading a failed smoke test and writing the log entry. Explain this choice in `agents/README.md`: it is a good example of when not to hand a step to a model.
 - **Done when:** it has shipped M2's labelling, verified it, and logged it; and it has demonstrated a rollback, either a real one or a deliberate test: deploy a revision with an intentional smoke-test failure, confirm it is never given traffic, and log it as a test.
@@ -285,6 +339,7 @@ An agent on the other side. Given a set of visits, it answers "how far up the la
 - **Inputs:** visit transcripts (available immediately) and, where present, the warehouse. BigQuery lags by an hour or more and dbt runs daily, so overnight the transcripts and Supabase's `events` table are the fresh sources. Say which source each finding came from.
 - **Tools:** read a transcript, list visits, run a read-only SQL query (BigQuery with a bytes cap, or Supabase reads), and `write_report`.
 - **Output:** findings as `lab/findings/F-<n>.md` (section 4), each with evidence (transcript quotes, numbers, and the source of each), a hypothesis, and a suggested change; plus a short report `agents/reports/<date>-<topic>.md` that ranks the night's findings by likely impact on the ladder (section 2) and links them by ID.
+- It also writes opportunity analyses (`lab/opportunities/O-<n>.md`, section 4) for the most promising ideas.
 - It reads `lab/ledger.jsonl` first, so it knows what has already been tried.
 - Like the user agent, the loop is hand-written and legible, with its own budget and a role card.
 
@@ -297,11 +352,17 @@ An agent on the other side. Given a set of visits, it answers "how far up the la
 - The `/lab` page from section 4, tested with Playwright on desktop and 375×812, shipped through the release manager.
 - **Done when:** a visitor to the live site can open the lab and follow at least one finding back to the visits it came from.
 
-### M7 onward: close the loop, grow the cast, go further
+### M7. Evals and the manager analyst
+
+- Eval 1 (educational success) with the evaluator panel, Eval 2 (ledger quality) and the full Eval 3 (website accessibility), per section 6, with rubrics, anchors and noise estimates. A baseline run of all three, published on the lab page.
+- The manager analyst, prioritising the open opportunities and handing the top one to the experiment designer.
+- **Done when:** the lab page shows a baseline for all three evals, and a prioritisation that cites them.
+
+### M8 onward: close the loop, grow the cast, go further
 
 From here, use your judgement. Some directions, roughly in order of value:
 
-- **Close the loop once, end to end, and record it in the ledger.** Take the top reviewed finding, design the experiment, implement the change on a branch, run a small batch of user agents against the local app before and after, ship it through the release manager if the evidence holds, then run user agents against the live site and compare. The ledger entry should tell the whole story, and the lab page should show it. One fully evidenced, shipped change is worth more than five speculative ones.
+- **Close the loop once, end to end, and record it in the ledger.** Take the manager analyst's top priority, have a reviewer check the evidence, design the experiment, implement the change on a branch, run a small batch of user agents against the local app before and after, ship it through the release manager if the evidence holds, then run the evals and user agents against the live site and compare. The ledger entry should tell the whole story, and the lab page should show it. One fully evidenced, shipped change is worth more than five speculative ones.
 - **Grow the cast** (section 5): new visitor personas and new roles, each with a role card and an artifact.
 - **The full ladder of users.** Personas spanning rung 0 to B (section 2), varying also in patience, device (one should browse at a 375×812 mobile size) and goal (curious, sceptical, in a hurry). A batch runner that visits with several personas and reports the distribution of rungs reached.
 - **The "check your understanding" moment** from section 2, with its rubrics and scoring.
@@ -312,11 +373,11 @@ Anything else that serves the goal and fits the principles is welcome. When in d
 
 ### The morning report
 
-Before you stop, write a lab notebook entry for Anna that opens with a short summary: how far up the ladder each persona got, what got built, the cast of roles and what each left behind, the ledger entries from tonight with their status, what is live in production that is not yet on `main` (with the deploy log), links to each pull request in the order to review and merge them, total spend against the cap, the auditor's report if one exists, the build subagents you used, what the agents found, what you would do next, and anything you were unsure about or chose not to do. Update `README.md`, `plan.md` and `TODO.md` so they match reality.
+Before you stop, write a lab notebook entry for Anna that opens with a short summary: how far up the ladder each persona got, what got built, the cast of roles and what each left behind, the ledger entries from tonight with their status, the eval scores at the start and end of the night, what is live in production that is not yet on `main` (with the deploy log), links to each pull request in the order to review and merge them, total spend against the cap, the auditor's report if one exists, the build subagents you used, what the agents found, what you would do next, and anything you were unsure about or chose not to do. Update `README.md`, `plan.md` and `TODO.md` so they match reality.
 
 ---
 
-## 8. Later, not tonight
+## 9. Later, not tonight
 
 - **The shopper**, once a simulated checkout exists (no Stripe). Shopping becomes a secondary goal alongside education.
 - **Scheduled runs**, so the loop turns daily without anyone starting it.
@@ -325,7 +386,7 @@ Before you stop, write a lab notebook entry for Anna that opens with a short sum
 
 ---
 
-## 9. Starting the night (for Anna)
+## 10. Starting the night (for Anna)
 
 1. Merge this pull request and `git pull` on `main`.
 2. In the repo, `conda activate reflection`, and check `.env` is present so the local app can reach Supabase and BigQuery.
